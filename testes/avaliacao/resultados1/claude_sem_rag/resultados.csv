@@ -1,0 +1,473 @@
+cenario,consulta,eixo,dificuldade,tipo_operacao,pergunta,modelo,flags,cypher_final,valida,erro_execucao,n_registros,caminho,correcoes,tentativa_valida,fallback,valida_apos_fallback,bloqueio_repeticao,tentativas_repetidas,limpeza_bloco,erros_cyver,erros_cyver_frequentes,segundos,chamadas_llm,tokens_entrada,tokens_saida,tokens_cache_leitura,tokens_cache_escrita,custo_usd,custo_acumulado_usd,n_propriedades_recuperadas,propriedades_gabarito,propriedades_faltando,gabarito_recuperado,gabarito_recuperado_fallback,nomes_camada_b,exemplos_usados
+claude_sem_rag,ed_basica/1,ed_basica,facil,agregacao,Quantas escolas de educação básica existem em cada município?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*3..4]->(m:Municipio)
+WHERE e.in_escolarizacao = true
+RETURN m.nm_mun AS municipio, count(DISTINCT e) AS escolas_educacao_basica
+ORDER BY escolas_educacao_basica DESC",True,,645,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,33.7,1,113430,140,0,112131,0.284326,0.284326,1800,,,True,,,e24 e16 e15 e01 e07 e30
+claude_sem_rag,ed_basica/2,ed_basica,dificil,agregacao,"Quantas escolas de cada dependência administrativa (federal, estadual, municipal e privada) há em cada município, e qual o percentual de cada uma no total de escolas do município?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*3..4]->(m:Municipio)
+WITH m, e.tp_dependencia AS dependencia, count(DISTINCT e) AS total_dependencia
+WITH m, collect({dependencia: dependencia, total: total_dependencia}) AS deps, sum(total_dependencia) AS total_municipio
+UNWIND deps AS d
+RETURN m.nm_mun AS municipio,
+  CASE d.dependencia WHEN 1 THEN 'Federal' WHEN 2 THEN 'Estadual' WHEN 3 THEN 'Municipal' WHEN 4 THEN 'Privada' END AS dependencia_administrativa,
+  d.total AS numero_escolas,
+  total_municipio AS total_escolas_municipio,
+  100.0 * d.total / total_municipio AS percentual
+ORDER BY municipio, d.dependencia",True,,1724,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.4,1,113547,344,112131,0,0.017485,0.301811,1800,tp_dependencia,,True,,,e01 e32 e22 e24 e30 e07
+claude_sem_rag,ed_basica/3,ed_basica,facil,filtro,Quais escolas não possuem esgoto ligado à rede pública nem fossa séptica?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)
+WHERE e.in_esgoto_rede_publica = false AND e.in_esgoto_fossa_septica = false
+RETURN e.id_aparelho AS codigo, e.nm_aparelho AS escola",True,,236,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.1,1,113384,85,112131,0,0.014569,0.31638,1800,in_esgoto_fossa_septica in_esgoto_rede_publica tp_dependencia,,True,,,e01 e21 e22 e11 e13 e30
+claude_sem_rag,ed_basica/4,ed_basica,facil,agregacao,"Quantas escolas possuem quadra de esportes, seja coberta ou descoberta, em cada município?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*3..4]->(m:Municipio)
+WHERE e.in_quadra_esportes = true OR e.in_quadra_esportes_coberta = true OR e.in_quadra_esportes_descoberta = true
+RETURN m.nm_mun AS municipio, count(DISTINCT e) AS escolas_com_quadra",True,,645,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.4,1,113472,159,112131,0,0.015485,0.331865,1800,in_quadra_esportes,,True,,,e11 e21 e24 e01 e07 e30
+claude_sem_rag,ed_basica/5,ed_basica,facil,filtro,Quais escolas atendem simultaneamente turmas de Creche e turmas de Ensino Médio no mesmo estabelecimento?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)
+WHERE e.in_inf_cre = true AND e.in_med = true
+RETURN e.id_aparelho AS codigo, e.nm_aparelho AS escola",True,,1412,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.1,1,113634,70,112131,0,0.014919,0.346784,1800,qt_tur_inf_cre qt_tur_med,,True,,,e11 e07 e22 e28 e01 e10
+claude_sem_rag,ed_basica/6,ed_basica,extra,anti_join,Quais são os 20 setores censitários com as maiores populações de pessoas de 15 anos ou mais não alfabetizadas que não contam com nenhuma escola instalada?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilAlfabetizacao)
+WHERE NOT EXISTS { MATCH (:Escola)-[:LOCALIZADA_EM]->(s) }
+  AND p.v00901 IS NOT NULL
+RETURN s.cd_setor AS setor, p.v00901 AS nao_alfabetizados_15_mais
+ORDER BY p.v00901 DESC
+LIMIT 20",True,,20,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.7,1,113563,172,112131,0,0.015797,0.362581,1800,v00901,,True,,,e30 e03 e35 e29 e10 e13
+claude_sem_rag,ed_basica/7,ed_basica,media,filtro,"Quais escolas públicas (federais, estaduais ou municipais) que ofertam Ensino Médio e têm turmas no turno diurno estão localizadas em setores com pelo menos um domicílio do tipo casa com responsável indígena?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte2)
+WHERE e.tp_dependencia IN [1, 2, 3] AND e.in_med = true AND e.in_diurno = true AND p.v00094 >= 1
+RETURN DISTINCT e.id_aparelho AS codigo, e.nm_aparelho AS escola",True,,47,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.1,1,113508,166,112131,0,0.015627,0.378208,1800,qt_tur_bas_d qt_tur_med tp_dependencia v00094,,True,,,e30 e24 e13 e07 e03 e22
+claude_sem_rag,ed_basica/8,ed_basica,dificil,agregacao,"Quantas escolas de Educação Infantil oferecem turmas em tempo integral em cada distrito, ordenados pelo número de famílias com estrutura estendida, do maior para o menor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (d:Distrito)-[:PARTE_DE]->(m:Municipio)
+OPTIONAL MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE e.in_inf = true AND e.qt_tur_inf_int > 0
+WITH d, m, count(DISTINCT e) AS escolas_infantil_integral
+OPTIONAL MATCH (s2:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+OPTIONAL MATCH (s2)-[:TEM_PERFIL]->(p:PerfilParentesco)
+WITH m, d, escolas_infantil_integral, sum(p.v01211) AS familias_estendidas
+RETURN m.nm_mun AS municipio, d.nm_dist AS distrito, escolas_infantil_integral, familias_estendidas
+ORDER BY familias_estendidas DESC",True,,1042,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,4.9,1,113543,347,112131,0,0.017507,0.395715,1800,qt_tur_inf_int v01211,,True,,,e13 e17 e30 e22 e07 e24
+claude_sem_rag,ed_basica/9,ed_basica,media,filtro,Quais escolas de Ensino Fundamental estão em setores onde mais de 50 moradores residem em domicílios improvisados?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte1)
+WHERE e.in_fund = true AND p.v00006 > 50
+RETURN e.id_aparelho AS codigo, e.nm_aparelho AS escola, s.cd_setor AS setor, p.v00006 AS moradores_domicilios_improvisados",True,,11,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.4,1,113426,161,112131,0,0.015413,0.411128,1800,qt_tur_fund v00006,,True,,,e03 e01 e35 e13 e22 e10
+claude_sem_rag,ed_basica/10,ed_basica,dificil,multi_hop,"Para cada escola que oferta Ensino Médio, quantas escolas de Ensino Fundamental existem no mesmo distrito?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+WHERE e.in_med = true
+WITH d, collect(DISTINCT e) AS escolas_med
+OPTIONAL MATCH (f:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+WHERE f.in_fund = true
+WITH d, escolas_med, count(DISTINCT f) AS total_fund
+UNWIND escolas_med AS em
+RETURN d.nm_dist AS distrito, em.id_aparelho AS codigo, em.nm_aparelho AS escola_ensino_medio, total_fund AS escolas_ensino_fundamental_no_distrito",True,,6585,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.3,1,113478,295,112131,0,0.016857,0.427985,1800,qt_tur_fund qt_tur_med,,True,,,e22 e30 e16 e01 e24 e07
+claude_sem_rag,ed_basica/11,ed_basica,media,filtro,"Quais escolas que ofertam Ensino Médio e têm turmas no turno noturno estão em setores onde há jovens de 15 a 19 anos não alfabetizados, indicando demanda por EJA?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)
+MATCH (s)-[:TEM_PERFIL]->(a:PerfilAlfabetizacao)
+WHERE e.in_med = true AND e.in_noturno = true AND (a.v00644 - a.v00748) > 0
+RETURN e.id_aparelho AS codigo, e.nm_aparelho AS escola, s.cd_setor AS setor, (a.v00644 - a.v00748) AS jovens_15_a_19_nao_alfabetizados",True,,562,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.2,1,113491,200,112131,0,0.015933,0.443918,1800,qt_tur_bas_n qt_tur_med v00644 v00748,,True,,,e17 e01 e30 e10 e22 e13
+claude_sem_rag,ed_basica/12,ed_basica,dificil,agregacao,"Qual a razão entre turmas de creche e a população de crianças de 0 a 4 anos em cada distrito do estado, expressa em turmas por 100 crianças?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)-[:PARTE_DE]->(m:Municipio)
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDemografia)
+WITH m, d, sum(p.v01031) AS criancas
+OPTIONAL MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+WITH m, d, criancas, sum(e.qt_tur_inf_cre) AS turmas_creche
+RETURN m.nm_mun AS municipio, d.nm_dist AS distrito, coalesce(turmas_creche, 0) AS turmas_creche, criancas,
+       CASE WHEN criancas = 0 THEN null ELSE coalesce(turmas_creche, 0) * 100.0 / criancas END AS turmas_por_100_criancas",True,,1042,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.4,1,113675,340,112131,0,0.017701,0.461619,1800,qt_tur_inf_cre v01031,,True,,,e15 e31 e02 e30 e07 e10
+claude_sem_rag,ed_basica/13,ed_basica,media,filtro,"Para cada escola que oferta turmas semipresenciais ou EAD, quantos domicílios com 5 moradores há no setor censitário onde ela está?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte1)
+WHERE e.in_mediacao_semipresencial = true OR e.in_mediacao_ead = true
+RETURN e.id_aparelho AS codigo, e.nm_aparelho AS escola, s.cd_setor AS setor, p.v00021 AS domicilios_5_moradores",True,,1742,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113541,178,112131,0,0.015813,0.477432,1800,qt_tur_bas_ead v00078,,True,,,e22 e05 e35 e10 e13 e03
+claude_sem_rag,ed_basica/14,ed_basica,dificil,agregacao,"Quais escolas privadas de Educação Infantil existem em cada distrito, ordenadas pela população de crianças de 0 a 4 anos do distrito, da maior para a menor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+WHERE e.tp_dependencia = 4 AND e.in_inf = true
+MATCH (s2:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+MATCH (s2)-[:TEM_PERFIL]->(p:PerfilDemografia)
+WITH d, collect(DISTINCT e) AS escolas, sum(p.v01031) AS populacao_0_a_4
+UNWIND escolas AS esc
+RETURN d.nm_dist AS distrito, esc.id_aparelho AS codigo, esc.nm_aparelho AS escola, populacao_0_a_4
+ORDER BY populacao_0_a_4 DESC, distrito, escola",True,,9545,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,42.1,1,113570,302,112131,0,0.017111,0.494543,1800,qt_tur_inf tp_dependencia v01031,,True,,,e01 e10 e24 e07 e30 e22
+claude_sem_rag,ed_basica/15,ed_basica,dificil,multi_hop,"Quantas turmas de creche em tempo integral existem em cada bairro, ordenados pelo número de mulheres que moram sozinhas, do maior para o menor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:PARTE_DE]->(b:Bairro)
+WITH b, sum(e.qt_tur_inf_cre_int) AS turmas_creche_integral
+MATCH (b)<-[:PARTE_DE]-(s2:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilParentesco)
+WITH b, turmas_creche_integral, sum(p.v01215) AS mulheres_sozinhas
+RETURN b.nm_bairro AS bairro, turmas_creche_integral, mulheres_sozinhas
+ORDER BY mulheres_sozinhas DESC",True,,1416,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.4,1,113426,251,112131,0,0.016313,0.510856,1800,qt_tur_inf_cre_int v01215,,True,,,e03 e07 e17 e01 e13 e10
+claude_sem_rag,ed_basica/16,ed_basica,dificil,agregacao,"Quais distritos têm os maiores vazios de Educação Especial Inclusiva frente ao volume de jovens de 15 a 19 anos, ordenados do menor para o maior número de escolas com Educação Especial Inclusiva e, em caso de empate, do maior para o menor número de jovens?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (d:Distrito)-[:PARTE_DE]->(m:Municipio)
+CALL {
+  WITH d
+  OPTIONAL MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE e.in_esp_cc = true
+  RETURN count(DISTINCT e) AS escolas_esp_inclusiva
+}
+CALL {
+  WITH d
+  OPTIONAL MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  OPTIONAL MATCH (s)-[:TEM_PERFIL]->(p:PerfilDemografia)
+  RETURN sum(coalesce(p.v01034, 0)) AS jovens_15_a_19
+}
+RETURN m.nm_mun AS municipio, d.nm_dist AS distrito, escolas_esp_inclusiva, jovens_15_a_19
+ORDER BY escolas_esp_inclusiva ASC, jovens_15_a_19 DESC",True,,1042,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.2,1,113703,381,112131,0,0.018167,0.529023,1800,qt_tur_esp_cc v01034,,True,,,e14 e33 e30 e10 e22 e07
+claude_sem_rag,ed_basica/17,ed_basica,media,agregacao,"Em cada setor censitário com escolas de Ensino Médio, quantas são essas escolas e quantos moradores em casas de vila ou condomínio há no setor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)
+WHERE e.in_med = true
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte1)
+RETURN s.cd_setor AS setor, count(DISTINCT e) AS escolas_ensino_medio, p.v00085 AS moradores_casa_vila_condominio",True,,6029,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113426,152,112131,0,0.015323,0.544346,1800,qt_tur_med v00085,,True,,,e07 e01 e17 e03 e13 e10
+claude_sem_rag,ed_basica/18,ed_basica,media,agregacao,"Qual a distribuição de turmas de EJA de Ensino Médio por município, confrontando com a população analfabeta de 15 a 19 anos?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*3..4]->(m:Municipio)
+WITH m, sum(e.qt_tur_eja_med) AS turmas_eja_medio
+MATCH (s:SetorCensitario)-[:PARTE_DE*3..4]->(m)
+OPTIONAL MATCH (s)-[:TEM_PERFIL]->(pa:PerfilAlfabetizacao)
+WITH m, turmas_eja_medio, sum(coalesce(pa.v00644, 0) - coalesce(pa.v00748, 0)) AS populacao_analfabeta_15_19
+RETURN m.nm_mun AS municipio, turmas_eja_medio, populacao_analfabeta_15_19
+ORDER BY turmas_eja_medio DESC",True,,645,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,4.5,1,113464,303,112131,0,0.016909,0.561255,1800,qt_tur_eja_med v00644 v00748,,True,,,e01 e15 e16 e07 e32 e30
+claude_sem_rag,ed_basica/19,ed_basica,media,agregacao,"Quais subdistritos apresentam a maior disparidade na oferta de turmas de Educação Infantil entre as suas escolas (a diferença entre a escola com mais e a com menos turmas), ordenados da maior para a menor disparidade?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*1..2]->(sd:Subdistrito)
+WHERE e.qt_tur_inf IS NOT NULL
+WITH sd, max(e.qt_tur_inf) AS maximo, min(e.qt_tur_inf) AS minimo
+RETURN sd.cd_subdist AS subdistrito, maximo AS maximo_turmas, minimo AS minimo_turmas, maximo - minimo AS disparidade
+ORDER BY disparidade DESC",True,,998,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113561,208,112131,0,0.016153,0.577408,1800,qt_tur_inf,,True,,,e24 e30 e17 e22 e07 e15
+claude_sem_rag,ed_basica/20,ed_basica,dificil,agregacao,"Em cada distrito, quantas escolas há, quantas oferecem Educação Especial Inclusiva e quantos domicílios particulares permanentes ocupados existem?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (d:Distrito)
+OPTIONAL MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+WITH d, count(DISTINCT e) AS total_escolas, count(DISTINCT CASE WHEN e.in_esp_cc = true THEN e END) AS escolas_esp_inclusiva
+OPTIONAL MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+OPTIONAL MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte1)
+RETURN d.cd_dist AS cd_distrito, d.nm_dist AS distrito, total_escolas, escolas_esp_inclusiva, sum(p.v00001) AS domicilios_permanentes_ocupados",True,,1042,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.4,1,113436,314,112131,0,0.016963,0.594371,1800,qt_tur_esp_cc v00004,,True,,,e01 e22 e30 e24 e03 e07
+claude_sem_rag,ed_basica/21,ed_basica,media,filtro,Quais escolas públicas estaduais com turmas de EJA Fundamental estão em setores com domicílios em cortiços?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte1)
+WHERE e.tp_dependencia = 2 AND e.in_eja_fund = true AND p.v00050 > 0
+RETURN e.id_aparelho AS codigo, e.nm_aparelho AS escola, p.v00050 AS domicilios_cortico",True,,6,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.5,1,113411,162,112131,0,0.015393,0.609764,1800,qt_tur_eja_fund tp_dependencia v00050,,True,,,e01 e03 e30 e13 e10 e22
+claude_sem_rag,ed_basica/22,ed_basica,media,agregacao,"Quantas turmas da Educação Básica no turno diurno há em cada distrito, ordenados pela população parda, da maior para a menor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+OPTIONAL MATCH (s)-[:TEM_PERFIL]->(r:PerfilRacaCor)
+WITH d, sum(r.v01320) AS populacao_parda
+OPTIONAL MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+RETURN d.nm_dist AS distrito, sum(e.qt_tur_bas_d) AS turmas_diurnas, populacao_parda
+ORDER BY populacao_parda DESC",True,,1042,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.0,1,113496,237,112131,0,0.016313,0.626077,1800,qt_tur_bas_d v01320,,True,,,e17 e13 e16 e15 e24 e07
+claude_sem_rag,ed_basica/23,ed_basica,media,agregacao,"Em quais setores com pelo menos um domicílio sem banheiro de uso exclusivo há escolas da rede pública (federal, estadual ou municipal), e quantas são em cada setor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte2)
+WHERE p.v00495 >= 1
+MATCH (e:Escola)-[:LOCALIZADA_EM]->(s)
+WHERE e.tp_dependencia IN [1, 2, 3]
+RETURN s.cd_setor AS setor, count(DISTINCT e) AS escolas_publicas",True,,156,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113491,155,112131,0,0.015483,0.64156,1800,tp_dependencia v00495,,True,,,e24 e03 e22 e07 e13 e30
+claude_sem_rag,ed_basica/24,ed_basica,dificil,multi_hop,Quais escolas sem laboratório de ciências estão em distritos onde pelo menos 5 outras escolas possuem laboratório de ciências?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+WHERE e.in_laboratorio_ciencias = false
+AND COUNT {
+  MATCH (o:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE o.in_laboratorio_ciencias = true AND o <> e
+} >= 5
+RETURN DISTINCT d.nm_dist AS distrito, e.id_aparelho AS codigo, e.nm_aparelho AS escola",True,,19447,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,4.8,1,113489,235,112131,0,0.016279,0.657839,1800,in_laboratorio_ciencias,,True,,,e07 e24 e22 e13 e30 e06
+claude_sem_rag,ed_basica/25,ed_basica,media,multi_hop,Quais escolas são a única opção de Ensino Médio em seu distrito?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+WHERE e.in_med = true
+WITH d, collect(DISTINCT e) AS escolas
+WHERE size(escolas) = 1
+UNWIND escolas AS e
+RETURN d.nm_dist AS distrito, e.id_aparelho AS codigo, e.nm_aparelho AS escola",True,,392,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.4,1,113366,168,112131,0,0.015363,0.673202,1800,qt_tur_med,,True,,,e06 e30 e16 e22 e01 e07
+claude_sem_rag,ed_basica/26,ed_basica,dificil,espacial,Quais escolas que não ofertam creche possuem alguma escola com creche num raio de 2 km?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)
+WHERE e.in_inf_cre = false
+  AND EXISTS {
+    MATCH (c:Escola)
+    WHERE c.in_inf_cre = true AND c <> e AND point.distance(e.location, c.location) <= 2000
+  }
+RETURN e.id_aparelho AS codigo, e.nm_aparelho AS escola",True,,14768,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.8,1,113650,130,112131,0,0.015551,0.688753,1800,qt_tur_inf_cre,,True,,,e13 e27 e30 e12 e11 e28
+claude_sem_rag,ed_basica/27,ed_basica,extra,espacial,Quais escolas de Educação Infantil localizadas em setores com mais de 100 crianças de 0 a 4 anos estão a mais de 3 km de qualquer outra escola de Educação Infantil?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:PARTE_DE*3..4]->(m:Municipio)
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDemografia)
+WHERE e.in_inf = true AND p.v01031 > 100
+AND NOT EXISTS {
+  MATCH (o:Escola)
+  WHERE o.in_inf = true AND o.id_aparelho <> e.id_aparelho AND point.distance(e.location, o.location) <= 3000
+}
+RETURN m.nm_mun AS municipio, e.id_aparelho AS codigo, e.nm_aparelho AS escola, p.v01031 AS moradores_0_a_4_anos",True,,2,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.4,1,113777,269,112131,0,0.017195,0.705948,1800,qt_tur_inf v01031,,True,,,e27 e12 e22 e28 e10 e11
+claude_sem_rag,saude/1,saude,dificil,agregacao,"Quantos domicílios improvisados e quantas unidades de internação pelo SUS há em cada município, ordenados do maior para o menor número de domicílios improvisados?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (m:Municipio)
+OPTIONAL MATCH (s:SetorCensitario)-[:PARTE_DE*3..4]->(m)
+OPTIONAL MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte1)
+WITH m, sum(p.v00002) AS domicilios_improvisados
+OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*3..4]->(m)
+WHERE u.at_01_conv_01 = true
+RETURN m.nm_mun AS municipio, domicilios_improvisados, count(DISTINCT u) AS equipamentos_internacao_sus
+ORDER BY domicilios_improvisados DESC",True,,645,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.3,1,113570,287,112131,0,0.016961,0.722909,1800,at_01_conv_01 v00002,,True,,,e29 e25 e19 e03 e33 e14
+claude_sem_rag,saude/2,saude,media,filtro,Quais unidades de saúde com atendimento ambulatorial pelo SUS estão em setores onde há jovens de 15 a 19 anos não alfabetizados?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(a:PerfilAlfabetizacao)
+WHERE u.at_02_conv_01 = true AND a.v00644 - a.v00748 > 0
+RETURN u.id_aparelho AS codigo, u.nm_aparelho AS unidade_saude, s.cd_setor AS setor, a.v00644 - a.v00748 AS jovens_15_a_19_nao_alfabetizados",True,,1959,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.5,1,113700,195,112131,0,0.016301,0.73921,1800,at_02_conv_01 v00644 v00748,,True,,,e10 e25 e29 e33 e14 e19
+claude_sem_rag,saude/3,saude,dificil,anti_join,"Quais setores com mais de 1.000 moradores não possuem nenhum estabelecimento de saúde, configurando um vazio sanitário?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDemografia)
+WHERE p.v01006 > 1000
+  AND NOT EXISTS { MATCH (:EquipamentoSaude)-[:LOCALIZADA_EM]->(s) }
+RETURN s.cd_setor AS setor, p.v01006 AS moradores",True,,1919,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.1,1,113648,143,112131,0,0.015677,0.754887,1800,v0001,,True,,,e35 e13 e26 e25 e29 e14
+claude_sem_rag,saude/4,saude,media,filtro,Quais unidades de saúde com atendimento de Urgência por plano privado estão em setores com pelo menos uma criança do sexo feminino de 0 a 4 anos?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDemografia)
+WHERE u.at_04_conv_06 = true AND p.v01020 >= 1
+RETURN u.id_aparelho AS codigo, u.nm_aparelho AS equipamento, s.cd_setor AS setor, p.v01020 AS meninas_0_a_4_anos",True,,412,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.3,1,113664,177,112131,0,0.016049,0.770936,1800,at_04_conv_06 v01020,,True,,,e25 e26 e33 e19 e14 e08
+claude_sem_rag,saude/5,saude,media,agregacao,"Em quais setores com pelo menos uma criança de 0 a 9 anos morando em domicílio cujo esgoto do banheiro ou sanitário vai para fossa rudimentar ou buraco há unidades de saúde com atendimento de Vigilância em Saúde pelo SUS, e quantas são em cada setor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte3)
+WHERE u.at_06_conv_01 = true AND p.v00591 >= 1
+RETURN s.cd_setor AS setor, count(DISTINCT u) AS equipamentos_saude",True,,51,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.3,1,113753,144,112131,0,0.015897,0.786833,1800,at_06_conv_01 v00591,,True,,,e29 e25 e33 e26 e19 e14
+claude_sem_rag,saude/6,saude,dificil,anti_join,Quais setores com mais de 50 idosos de 60 anos ou mais não possuem nenhuma unidade de Urgência pelo SUS?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDemografia)
+WHERE p.v01041 > 50
+AND NOT EXISTS {
+  MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s)
+  WHERE u.at_04_conv_01 = true
+}
+RETURN s.cd_setor AS setor, p.v01041 AS idosos_60_mais",True,,22533,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113655,161,112131,0,0.015871,0.802704,1800,at_04_conv_01 v01040 v01041,,True,,,e25 e26 e19 e33 e08 e14
+claude_sem_rag,saude/7,saude,dificil,agregacao,Qual o total de domicílios permanentes ocupados em distritos que contam com mais de 5 unidades de internação pelo SUS?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+WHERE u.at_01_conv_01 = true
+WITH d, count(DISTINCT u) AS total_equipamentos
+WHERE total_equipamentos > 5
+MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte1)
+RETURN sum(p.v00001) AS total_domicilios_permanentes_ocupados",True,,1,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113533,233,112131,0,0.016347,0.819051,1800,at_01_conv_01 v00001,,True,,,e35 e19 e05 e33 e03 e14
+claude_sem_rag,saude/8,saude,dificil,agregacao,"Quantos estabelecimentos com internação por gratuidade há em cada distrito de Campinas, ordenados pelo número de domicílios chefiados por mulheres sem cônjuge, do maior para o menor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)-[:PARTE_DE]->(m:Municipio {nm_mun: 'Campinas'})
+OPTIONAL MATCH (s)-[:TEM_PERFIL]->(p:PerfilParentesco)
+WITH d, m, sum(p.v01188) AS domicilios_mulheres_sem_conjuge
+OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+WHERE u.at_01_conv_07 = true
+RETURN m.nm_mun AS municipio, d.nm_dist AS distrito, count(DISTINCT u) AS total_estabelecimentos, domicilios_mulheres_sem_conjuge
+ORDER BY domicilios_mulheres_sem_conjuge DESC",True,,7,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.2,1,113495,337,112131,0,0.017311,0.836362,1800,at_01_conv_07 v01188,,True,,,e13 e29 e03 e14 e02 e23
+claude_sem_rag,saude/9,saude,media,filtro,Quais unidades de Vigilância em Saúde pelo SUS estão em setores com pelo menos um idoso de 70 anos ou mais?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDemografia)
+WHERE u.at_06_conv_01 = true AND p.v01041 >= 1
+RETURN u.id_aparelho AS codigo, u.nm_aparelho AS equipamento, p.v01041 AS moradores_70_mais",True,,818,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.5,1,113679,153,112131,0,0.015839,0.852201,1800,at_06_conv_01 v01019 v01030,,True,,,e33 e08 e20 e26 e14 e19
+claude_sem_rag,saude/10,saude,dificil,agregacao,Quais distritos com mais de 50.000 habitantes possuem menos de 3 ambulatórios pelo SUS?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (d:Distrito)-[:PARTE_DE]->(m:Municipio)
+CALL {
+  WITH d
+  MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  MATCH (s)-[:TEM_PERFIL]->(p:PerfilDemografia)
+  RETURN sum(p.v01006) AS habitantes
+}
+CALL {
+  WITH d
+  OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE u.at_02_conv_01 = true
+  RETURN count(DISTINCT u) AS total_ambulatorios
+}
+WITH m, d, habitantes, total_ambulatorios
+WHERE habitantes > 50000 AND total_ambulatorios < 3
+RETURN m.nm_mun AS municipio, d.nm_dist AS distrito, habitantes, total_ambulatorios",True,,1,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.4,1,113688,360,112131,0,0.017927,0.870128,1800,at_02_conv_01 v0001,,True,,,e20 e29 e23 e14 e19 e33
+claude_sem_rag,saude/11,saude,media,filtro,Quais unidades de Urgência pelo SUS estão em setores com pelo menos uma pessoa idosa de 60 anos ou mais?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilRacaCor)
+WHERE u.at_04_conv_01 = true AND (p.v01387 + p.v01388 + p.v01389 + p.v01390 + p.v01391) >= 1
+RETURN u.id_aparelho AS codigo, u.nm_aparelho AS equipamento, (p.v01387 + p.v01388 + p.v01389 + p.v01390 + p.v01391) AS pessoas_idosas",True,,594,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.5,1,113678,220,112131,0,0.016507,0.886635,1800,at_04_conv_01 v01040 v01041,,True,,,e20 e26 e33 e19 e14 e08
+claude_sem_rag,saude/12,saude,dificil,agregacao,"Quantos centros de Diagnose e Terapia pelo SUS existem em cada distrito, ordenados pela população autodeclarada preta, da maior para a menor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+OPTIONAL MATCH (s)-[:TEM_PERFIL]->(r:PerfilRacaCor)
+WITH d, sum(coalesce(r.v01318, 0)) AS populacao_preta
+CALL {
+  WITH d
+  OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE u.at_03_conv_01 = true
+  RETURN count(DISTINCT u) AS total_equipamentos
+}
+RETURN d.nm_dist AS distrito, total_equipamentos, populacao_preta
+ORDER BY populacao_preta DESC",True,,1042,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.3,1,113658,291,112131,0,0.017177,0.903812,1800,at_03_conv_01 v01318,,True,,,e12 e29 e19 e14 e33 e23
+claude_sem_rag,saude/13,saude,media,filtro,"Quais unidades de internação por plano privado estão em setores com alto adensamento vertical de apartamentos, ou seja, mais de 100 moradores destes domicílios?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte3)
+WHERE u.at_01_conv_06 = true AND p.v00498 > 100
+RETURN u.id_aparelho AS codigo, u.nm_aparelho AS equipamento, s.cd_setor AS setor, p.v00498 AS moradores_apartamentos",True,,223,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,4.5,1,113580,178,112131,0,0.015891,0.919703,1800,at_01_conv_06 v00498,,True,,,e22 e26 e35 e05 e14 e03
+claude_sem_rag,saude/14,saude,dificil,agregacao,Quais setores sem abastecimento de água pela rede geral possuem atendimento ambulatorial por plano público?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte2)
+WHERE u.at_02_conv_05 = true AND p.v00111 = 0
+RETURN DISTINCT s.cd_setor AS setor",True,,0,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.1,1,113616,128,112131,0,0.015463,0.935166,1800,at_02_conv_05 v00111,,True,,,e08 e33 e25 e29 e14 e19
+claude_sem_rag,saude/15,saude,dificil,agregacao,"Quantas unidades de Urgência por plano de saúde privado há em cada bairro, ordenados pelo número de domicílios do tipo casa com responsável de raça amarela, do maior para o menor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE]->(b:Bairro)
+OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s)
+WHERE u.at_04_conv_06 = true
+WITH b, s, count(DISTINCT u) AS unidades
+OPTIONAL MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte2)
+WITH b, sum(unidades) AS total_unidades, sum(coalesce(p.v00092, 0)) AS domicilios_casa_amarela
+RETURN b.nm_bairro AS bairro, total_unidades, domicilios_casa_amarela
+ORDER BY domicilios_casa_amarela DESC",True,,2189,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.8,1,113686,277,112131,0,0.017093,0.952259,1800,at_04_conv_06 v00092,,True,,,e14 e26 e27 e08 e19 e33
+claude_sem_rag,saude/16,saude,media,agregacao,"Qual a proporção de domicílios com esgotamento sanitário precário por fossa rudimentar ou buraco, por mil habitantes, em cada distrito do estado?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)-[:PARTE_DE]->(m:Municipio)-[:PARTE_DE]->(:UF {nm_uf: 'São Paulo'})
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte2)
+WITH m, d, sum(p.v00312) AS domicilios_fossa_rudimentar, sum(s.v0001) AS populacao
+RETURN m.nm_mun AS municipio, d.nm_dist AS distrito, domicilios_fossa_rudimentar, populacao,
+       CASE WHEN populacao = 0 THEN null ELSE toFloat(domicilios_fossa_rudimentar) / populacao * 1000 END AS domicilios_por_mil_habitantes",True,,1042,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,4.4,1,113766,300,112131,0,0.017483,0.969742,1800,v0001 v00312,,True,,,e26 e05 e31 e14 e29 e03
+claude_sem_rag,saude/17,saude,media,agregacao,"Em quais setores há unidades de Urgência por plano público e quantas são em cada um, ordenados pela população parda do setor, da maior para a menor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)
+WHERE u.at_04_conv_05 = true
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilRacaCor)
+RETURN s.cd_setor AS setor, count(DISTINCT u) AS equipamentos, p.v01320 AS pessoas_pardas
+ORDER BY pessoas_pardas DESC",True,,61,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113656,168,112131,0,0.015943,0.985685,1800,at_04_conv_05 v01320,,True,,,e25 e14 e19 e26 e33 e08
+claude_sem_rag,saude/18,saude,media,agregacao,"Em cada distrito, quantos postos de Vigilância em Saúde pelo SUS estão em setores com domicílios sem banheiro nem sanitário?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte2)
+WHERE u.at_06_conv_01 = true AND p.v00238 > 0
+RETURN d.nm_dist AS distrito, count(DISTINCT u) AS total_equipamentos",True,,1,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113641,175,112131,0,0.015983,1.001668,1800,at_06_conv_01 v00238,,True,,,e25 e19 e35 e33 e14 e29
+claude_sem_rag,saude/19,saude,dificil,agregacao,Quantas unidades de urgência do SUS existem no distrito da Vila Sônia e qual a população total dessa área?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (d:Distrito {nm_dist: 'Vila Sônia'})
+OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+WHERE u.at_04_conv_01 = true
+WITH d, count(DISTINCT u) AS total_equipamentos
+MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+RETURN d.nm_dist AS distrito, total_equipamentos, sum(s.v0001) AS populacao_total",True,,1,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.0,1,113665,221,112131,0,0.016491,1.018159,1800,at_04_conv_01 v0001,,True,,,e23 e26 e19 e14 e08 e33
+claude_sem_rag,saude/20,saude,dificil,multi_hop,"Para cada unidade de internação pelo SUS, quantas unidades de atendimento ambulatorial pelo SUS existem no mesmo distrito?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+WHERE u.at_01_conv_01 = true
+OPTIONAL MATCH (a:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+WHERE a.at_02_conv_01 = true
+RETURN u.id_aparelho AS codigo, u.nm_aparelho AS equipamento, d.nm_dist AS distrito, count(DISTINCT a) AS total_ambulatoriais",True,,907,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.8,1,113648,244,112131,0,0.016687,1.034846,1800,at_01_conv_01 at_02_conv_01,,True,,,e29 e08 e23 e33 e14 e19
+claude_sem_rag,saude/21,saude,dificil,agregacao,"Qual a distribuição de postos de Vigilância em Saúde por plano público em cada município, confrontando com a população analfabeta adulta de 15 anos ou mais?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE*3..4]->(m:Municipio)
+OPTIONAL MATCH (s)-[:TEM_PERFIL]->(pa:PerfilAlfabetizacao)
+WITH m, sum(coalesce(pa.v00901, 0)) AS analfabetos_15_mais
+OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*3..4]->(m)
+WHERE u.at_06_conv_05 = true
+RETURN m.nm_mun AS municipio, count(DISTINCT u) AS postos_vigilancia_plano_publico, analfabetos_15_mais
+ORDER BY postos_vigilancia_plano_publico DESC",True,,645,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.3,1,113632,291,112131,0,0.017125,1.051971,1800,at_06_conv_05 v00901,,True,,,e29 e25 e30 e19 e33 e14
+claude_sem_rag,saude/22,saude,media,agregacao,"Quais subdistritos registram a maior disparidade na oferta de unidades de internação pelo SUS entre seus setores, ordenados da maior para a menor disparidade?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE*1..2]->(sd:Subdistrito)
+OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s)
+WHERE u.at_01_conv_01 = true
+WITH sd, s, count(DISTINCT u) AS equipamentos
+RETURN sd.cd_subdist AS subdistrito, max(equipamentos) - min(equipamentos) AS disparidade, max(equipamentos) AS maximo, min(equipamentos) AS minimo, stDev(equipamentos) AS desvio_padrao
+ORDER BY disparidade DESC, desvio_padrao DESC",True,,1042,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.8,1,113701,250,112131,0,0.016853,1.068824,1800,at_01_conv_01,,True,,,e25 e26 e29 e19 e33 e14
+claude_sem_rag,saude/23,saude,dificil,agregacao,"Quantas unidades de internação com gratuidade há em cada distrito, ordenados pela população de raça amarela de 60 anos ou mais, da maior para a menor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d:Distrito)
+OPTIONAL MATCH (s)-[:TEM_PERFIL]->(p:PerfilRacaCor)
+WITH d, sum(coalesce(p.v01389, 0)) AS populacao_amarela_60_mais
+OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+WHERE u.at_01_conv_07 = true
+RETURN d.nm_dist AS distrito, count(DISTINCT u) AS total_unidades, populacao_amarela_60_mais
+ORDER BY populacao_amarela_60_mais DESC",True,,1040,schema_completo > cypher_generator > cyver_evaluator > cypher_corrector > cyver_evaluator > cypher_executor > output_generator,1,2,False,False,False,0,0,2,Neo.ClientError.Statement.SyntaxError x1; InvalidPropertyAccessByLabelWarning x1,8.3,2,226664,717,112131,112106,0.303502,1.372326,1800,at_01_conv_07 v01389,,True,,,e19 e03 e26 e20 e33 e14
+claude_sem_rag,saude/24,saude,media,agregacao,"Em quais setores com pelo menos um domicílio sem esgotamento sanitário (por não ter banheiro nem sanitário) há unidades de Vigilância em Saúde do SUS, e quantas são em cada setor?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte2)
+WHERE p.v00316 >= 1
+MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s)
+WHERE u.at_06_conv_01 = true
+RETURN s.cd_setor AS setor, count(DISTINCT u) AS unidades_vigilancia_saude
+ORDER BY unidades_vigilancia_saude DESC",True,,1,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.3,1,113589,181,112131,0,0.015939,1.388265,1800,at_06_conv_01 v00316,,True,,,e03 e33 e25 e29 e19 e14
+claude_sem_rag,saude/25,saude,facil,agregacao,"Em cada município, quantas pessoas vivem em setores rurais que têm pelo menos uma unidade com atendimento ambulatorial pelo SUS?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:PARTE_DE*3..4]->(m:Municipio)
+WHERE s.situacao = 'Rural' AND EXISTS {
+  MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s)
+  WHERE u.at_02_conv_01 = true
+}
+RETURN m.nm_mun AS municipio, sum(s.v0001) AS total_pessoas",True,,246,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,1.8,1,113595,160,112131,0,0.015741,1.404006,1800,at_02_conv_01 v0001,,True,,,e03 e33 e26 e25 e14 e19
+claude_sem_rag,saude/26,saude,dificil,espacial,"Para cada unidade de Diagnose e Terapia pelo SUS, qual a distância até a unidade de Urgência pelo SUS mais próxima?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (d:EquipamentoSaude)
+WHERE d.at_03_conv_01 = true
+MATCH (u:EquipamentoSaude)
+WHERE u.at_04_conv_01 = true AND u <> d
+WITH d, min(point.distance(d.location, u.location)) AS distancia_metros
+RETURN d.id_aparelho AS codigo, d.nm_aparelho AS equipamento, distancia_metros
+ORDER BY distancia_metros",True,,4634,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.4,1,113632,163,112131,0,0.015845,1.419851,1800,at_03_conv_01 at_04_conv_01,,True,,,e27 e19 e08 e14 e11 e33
+claude_sem_rag,saude/27,saude,extra,espacial,Quais unidades de Urgência pelo SUS localizadas em setores com mais de 80 pessoas responsáveis por domicílio com 60 anos ou mais estão a mais de 10 km de qualquer outra unidade de Urgência pelo SUS?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilParentesco)
+WHERE u.at_04_conv_01 = true AND p.v01068 > 80
+AND NOT EXISTS {
+  MATCH (o:EquipamentoSaude)
+  WHERE o.at_04_conv_01 = true AND o <> u AND point.distance(u.location, o.location) <= 10000
+}
+RETURN u.id_aparelho AS codigo, u.nm_aparelho AS equipamento, p.v01068 AS responsaveis_60_mais",True,,71,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113694,232,112131,0,0.016659,1.43651,1800,at_04_conv_01 v01068,,True,,,e11 e26 e19 e08 e33 e14
+claude_sem_rag,intersetorial/1,intersetorial,dificil,anti_join,"Quais setores possuem pelo menos uma escola pública (federal, estadual ou municipal) mas nenhum estabelecimento de saúde com atendimento ambulatorial pelo SUS?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)
+WHERE EXISTS {
+  MATCH (e:Escola)-[:LOCALIZADA_EM]->(s)
+  WHERE e.tp_dependencia IN [1, 2, 3]
+}
+AND NOT EXISTS {
+  MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s)
+  WHERE u.at_02_conv_01 = true
+}
+RETURN s.cd_setor AS setor",True,,11754,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.7,1,113510,175,112131,0,0.015721,1.452231,1800,at_02_conv_01 tp_dependencia,,True,,,e22 e25 e13 e30 e19 e14
+claude_sem_rag,intersetorial/2,intersetorial,extra,anti_join,"Quais setores com alta vulnerabilidade habitacional, ou seja, com mais de 100 moradores de domicílios improvisados, não possuem nenhum equipamento público, nem escola nem unidade de saúde?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte1)
+WHERE p.v00006 > 100
+  AND NOT EXISTS { MATCH (:Escola)-[:LOCALIZADA_EM]->(s) }
+  AND NOT EXISTS { MATCH (:EquipamentoSaude)-[:LOCALIZADA_EM]->(s) }
+RETURN s.cd_setor AS setor, p.v00006 AS moradores_domicilios_improvisados",True,,51,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.3,1,113600,192,112131,0,0.016071,1.468302,1800,v00006,,True,,,e03 e26 e13 e25 e29 e14
+claude_sem_rag,intersetorial/3,intersetorial,extra,multi_hop,"Quais distritos com mais de 1.000 domicílios em vias sem pavimentação e mais de 1.000 domicílios em vias sem calçada têm mais de 5 escolas públicas (federais, estaduais ou municipais) com turmas de Ensino Fundamental, mas menos de 3 unidades de Urgência pelo SUS?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (d:Distrito)-[:PARTE_DE]->(m:Municipio)
+CALL {
+  WITH d
+  MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  MATCH (s)-[:TEM_PERFIL]->(p:PerfilEntornoDomicilios)
+  RETURN sum(coalesce(p.v05007, 0)) AS sem_pavimentacao, sum(coalesce(p.v05022, 0)) AS sem_calcada
+}
+WITH d, m, sem_pavimentacao, sem_calcada
+WHERE sem_pavimentacao > 1000 AND sem_calcada > 1000
+CALL {
+  WITH d
+  MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE e.tp_dependencia IN [1, 2, 3] AND e.in_fund = true
+  RETURN count(DISTINCT e) AS escolas_publicas_fund
+}
+CALL {
+  WITH d
+  MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE u.at_04_conv_01 = true
+  RETURN count(DISTINCT u) AS urgencias_sus
+}
+WITH d, m, sem_pavimentacao, sem_calcada, escolas_publicas_fund, urgencias_sus
+WHERE escolas_publicas_fund > 5 AND urgencias_sus < 3
+RETURN m.nm_mun AS municipio, d.nm_dist AS distrito, sem_pavimentacao, sem_calcada, escolas_publicas_fund, urgencias_sus",True,,45,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,5.5,1,113680,636,112131,0,0.020671,1.488973,1800,at_04_conv_01 qt_tur_fund tp_dependencia v05007 v05022,,True,,,e22 e11 e30 e07 e14 e33
+claude_sem_rag,intersetorial/4,intersetorial,dificil,anti_join,Quais bairros possuem creches mas não possuem nenhuma unidade de saúde ambulatorial pelo SUS?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (b:Bairro)
+WHERE EXISTS {
+  MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE]->(b)
+  WHERE e.in_inf_cre = true
+}
+AND NOT EXISTS {
+  MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE]->(b)
+  WHERE u.at_02_conv_01 = true
+}
+RETURN DISTINCT b.nm_bairro AS bairro",True,,415,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113560,215,112131,0,0.016221,1.505194,1800,at_02_conv_01 qt_tur_inf_cre,,True,,,e30 e13 e19 e33 e29 e14
+claude_sem_rag,intersetorial/5,intersetorial,extra,multi_hop,"Qual a razão entre o número de escolas públicas (federais, estaduais ou municipais) e o número de unidades de saúde ambulatorial pelo SUS por município, confrontada com a população de idosos de 60 anos ou mais de cada um?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (m:Municipio)
+CALL {
+  WITH m
+  OPTIONAL MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*3..4]->(m)
+  WHERE e.tp_dependencia IN [1, 2, 3]
+  RETURN count(DISTINCT e) AS escolas_publicas
+}
+CALL {
+  WITH m
+  OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*3..4]->(m)
+  WHERE u.at_02_conv_01 = true
+  RETURN count(DISTINCT u) AS unidades_ambulatoriais_sus
+}
+CALL {
+  WITH m
+  OPTIONAL MATCH (s:SetorCensitario)-[:PARTE_DE*3..4]->(m)
+  OPTIONAL MATCH (s)-[:TEM_PERFIL]->(pd:PerfilDemografia)
+  RETURN sum(coalesce(pd.v01018, 0) + coalesce(pd.v01019, 0) + coalesce(pd.v01029, 0) + coalesce(pd.v01030, 0)) AS idosos_60_mais
+}
+RETURN m.nm_mun AS municipio,
+       escolas_publicas,
+       unidades_ambulatoriais_sus,
+       CASE WHEN unidades_ambulatoriais_sus = 0 THEN null ELSE toFloat(escolas_publicas) / unidades_ambulatoriais_sus END AS razao_escolas_unidades,
+       idosos_60_mais
+ORDER BY municipio",True,,645,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,4.5,1,113587,602,112131,0,0.020145,1.525339,1800,at_02_conv_01 tp_dependencia v01040 v01041,,True,,,e12 e27 e07 e30 e14 e19
+claude_sem_rag,intersetorial/6,intersetorial,extra,anti_join,Quais setores com mais de 100 pessoas de 70 anos ou mais possuem escola com EJA mas não possuem nenhuma unidade de Urgência pelo SUS?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDemografia)
+WHERE p.v01041 > 100
+  AND EXISTS { MATCH (e:Escola)-[:LOCALIZADA_EM]->(s) WHERE e.in_eja = true }
+  AND NOT EXISTS { MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s) WHERE u.at_04_conv_01 = true }
+RETURN s.cd_setor AS setor, p.v01041 AS pessoas_70_anos_ou_mais",True,,58,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.6,1,113610,217,112131,0,0.016341,1.54168,1800,at_04_conv_01 qt_tur_eja_fund qt_tur_eja_med v01041,,True,,,e13 e19 e26 e33 e08 e14
+claude_sem_rag,intersetorial/7,intersetorial,extra,anti_join,Quais setores com escola que oferta EJA e com mais de 30 domicílios sem iluminação pública no entorno não possuem nenhuma unidade de Urgência pelo SUS?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilEntornoDomicilios)
+WHERE e.in_eja = true
+  AND p.v05013 > 30
+  AND NOT EXISTS {
+    MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s)
+    WHERE u.at_04_conv_01 = true
+  }
+RETURN DISTINCT s.cd_setor AS setor, p.v05013 AS domicilios_sem_iluminacao",True,,20,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.7,1,113551,214,112131,0,0.016193,1.557873,1800,at_04_conv_01 qt_tur_eja_fund qt_tur_eja_med v05013,,True,,,e12 e13 e08 e19 e33 e14
+claude_sem_rag,intersetorial/8,intersetorial,extra,multi_hop,"Nos distritos com crianças de 0 a 9 anos em domicílios improvisados, quantas escolas com turmas de creche e quantas unidades de internação pelo SUS existem?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (d:Distrito)
+WHERE EXISTS {
+  MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte1)
+  WHERE p.v00009 > 0
+}
+CALL {
+  WITH d
+  OPTIONAL MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE e.qt_tur_inf_cre > 0
+  RETURN count(DISTINCT e) AS escolas_creche
+}
+CALL {
+  WITH d
+  OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE u.at_01_conv_01 = true
+  RETURN count(DISTINCT u) AS unidades_internacao_sus
+}
+RETURN d.nm_dist AS distrito, escolas_creche, unidades_internacao_sus",True,,181,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.3,1,113610,408,112131,0,0.018251,1.576124,1800,at_01_conv_01 qt_tur_inf_cre v00009,,True,,,e19 e11 e22 e07 e10 e14
+claude_sem_rag,intersetorial/9,intersetorial,dificil,multi_hop,"Qual o total de equipamentos (escolas e estabelecimentos de saúde, de qualquer rede) por setor nos setores com mais de 1.000 habitantes, identificando os 30 setores mais desassistidos (com menos equipamentos e, em caso de empate, mais habitantes)?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (s:SetorCensitario)
+WHERE s.v0001 > 1000
+OPTIONAL MATCH (e:Escola)-[:LOCALIZADA_EM]->(s)
+WITH s, count(DISTINCT e) AS escolas
+OPTIONAL MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(s)
+WITH s, escolas, count(DISTINCT u) AS unidades_saude
+RETURN s.cd_setor AS setor, s.v0001 AS habitantes, escolas, unidades_saude, escolas + unidades_saude AS total_equipamentos
+ORDER BY total_equipamentos ASC, habitantes DESC
+LIMIT 30",True,,30,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.8,1,113695,256,112131,0,0.016901,1.593025,1800,v0001,,True,,,e14 e27 e12 e26 e19 e25
+claude_sem_rag,intersetorial/10,intersetorial,extra,multi_hop,"Em cada distrito do estado, quantos domicílios do tipo casa com responsável indígena, quantas escolas públicas (federais, estaduais ou municipais) com turmas de Ensino Fundamental (anos iniciais ou finais) e quantas unidades de Vigilância em Saúde pelo SUS existem?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (d:Distrito)
+CALL {
+  WITH d
+  MATCH (s:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  OPTIONAL MATCH (s)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte2)
+  RETURN sum(coalesce(p.v00094, 0)) AS domicilios_casa_indigena
+}
+CALL {
+  WITH d
+  MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE e.tp_dependencia IN [1, 2, 3] AND (e.in_fund_ai = true OR e.in_fund_af = true)
+  RETURN count(DISTINCT e) AS escolas_publicas_fundamental
+}
+CALL {
+  WITH d
+  MATCH (u:EquipamentoSaude)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*2..3]->(d)
+  WHERE u.at_06_conv_01 = true
+  RETURN count(DISTINCT u) AS unidades_vigilancia_sus
+}
+RETURN d.nm_dist AS distrito, domicilios_casa_indigena, escolas_publicas_fundamental, unidades_vigilancia_sus",True,,1042,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,3.7,1,113546,482,112131,0,0.018863,1.611888,1800,at_06_conv_01 qt_tur_fund_af qt_tur_fund_ai tp_dependencia v00094,,True,,,e19 e30 e14 e24 e07 e03
+claude_sem_rag,intersetorial/11,intersetorial,dificil,espacial,Quais escolas estão a mais de 5 km da unidade de Vigilância em Saúde pelo SUS mais próxima?,claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(:SetorCensitario)-[:PARTE_DE*3..4]->(m:Municipio)
+WHERE NOT EXISTS {
+  MATCH (u:EquipamentoSaude)
+  WHERE u.at_06_conv_01 = true AND point.distance(e.location, u.location) <= 5000
+}
+RETURN m.nm_mun AS municipio, e.id_aparelho AS codigo, e.nm_aparelho AS escola",True,,10505,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,4.3,1,113750,182,112131,0,0.016271,1.628159,1800,at_06_conv_01,,True,,,e14 e33 e28 e12 e27 e11
+claude_sem_rag,intersetorial/12,intersetorial,extra,espacial,"Quais escolas públicas (federais, estaduais ou municipais) localizadas em setores com mais de 30 domicílios que jogam lixo em terreno baldio, encosta ou área pública estão a mais de 4 km de qualquer unidade de Vigilância em Saúde pelo SUS?",claude-sonnet-5-5,"{""MODEL_NAME"": ""claude"", ""OLLAMA_MODEL"": null, ""LLM_MODEL"": null, ""CLAUDE_MODEL"": ""claude-sonnet-5-5"", ""CLAUDE_EFFORT"": ""medium"", ""USAR_RAG"": false, ""USAR_VALUE_GROUNDING"": false, ""BLOQUEAR_REPETICAO"": true, ""MAX_TENTATIVAS_MEMORIA"": 0, ""TOP_K"": 20, ""TOP_K_FALLBACK"": 60, ""ATTEMPTS_W_FILTERED"": 5, ""TOTAL_ATTEMPTS"": 10, ""TIMEOUT_EXECUCAO"": 60.0, ""USAR_EXEMPLOS"": true, ""N_EXEMPLOS"": 6, ""EMBEDDING_MODEL"": ""intfloat/multilingual-e5-base""}","MATCH (e:Escola)-[:LOCALIZADA_EM]->(s:SetorCensitario)-[:TEM_PERFIL]->(p:PerfilDomiciliosParte2)
+WHERE e.tp_dependencia IN [1, 2, 3] AND p.v00401 > 30
+AND NOT EXISTS {
+  MATCH (u:EquipamentoSaude)
+  WHERE u.at_06_conv_01 = true AND point.distance(e.location, u.location) <= 4000
+}
+RETURN e.id_aparelho AS codigo, e.nm_aparelho AS escola",True,,1,schema_completo > cypher_generator > cyver_evaluator > cypher_executor > output_generator,0,1,False,False,False,0,0,0,,2.5,1,113745,211,112131,0,0.016551,1.64471,1800,at_06_conv_01 tp_dependencia v00401,,True,,,e28 e12 e22 e27 e14 e11
