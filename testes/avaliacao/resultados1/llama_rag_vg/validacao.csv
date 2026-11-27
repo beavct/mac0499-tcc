@@ -58,7 +58,7 @@ llama_rag_vg,intersetorial/2,intersetorial,extra,anti_join,False,False,,,51,Fals
 llama_rag_vg,intersetorial/3,intersetorial,extra,multi_hop,False,False,,,45,False,False,False,False,True,formulacao
 llama_rag_vg,intersetorial/4,intersetorial,dificil,anti_join,True,True,,1711,421,False,False,False,False,True,formulacao
 llama_rag_vg,intersetorial/5,intersetorial,extra,multi_hop,False,False,,,645,False,False,False,False,False,recuperacao
-llama_rag_vg,intersetorial/6,intersetorial,extra,anti_join,True,True,,799,59,False,False,False,False,False,recuperacao
+llama_rag_vg,intersetorial/6,intersetorial,extra,anti_join,True,True,,799,58,False,False,False,False,False,recuperacao
 llama_rag_vg,intersetorial/7,intersetorial,extra,anti_join,True,True,,707,20,False,False,False,False,False,recuperacao
 llama_rag_vg,intersetorial/8,intersetorial,extra,multi_hop,True,True,,1,181,False,False,False,False,True,formulacao
 llama_rag_vg,intersetorial/9,intersetorial,dificil,multi_hop,True,True,,0,30,True,False,False,True,False,recuperacao

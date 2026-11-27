@@ -10,8 +10,8 @@ claude_rag_vg,ed_basica/8,ed_basica,dificil,agregacao,True,True,,913,921,True,Fa
 claude_rag_vg,ed_basica/9,ed_basica,media,filtro,True,True,,11,11,False,False,True,False,True,acerto
 claude_rag_vg,ed_basica/10,ed_basica,dificil,multi_hop,True,True,,6585,6585,False,False,True,False,True,acerto
 claude_rag_vg,ed_basica/11,ed_basica,media,filtro,True,True,,2428,562,False,False,False,False,False,recuperacao
-claude_rag_vg,ed_basica/12,ed_basica,dificil,agregacao,True,True,,1042,1042,False,False,False,False,True,formulacao
-claude_rag_vg,ed_basica/13,ed_basica,media,filtro,True,True,,1628,1628,False,False,False,False,True,formulacao
+claude_rag_vg,ed_basica/12,ed_basica,dificil,agregacao,True,True,,1042,1042,False,False,True,False,True,acerto
+claude_rag_vg,ed_basica/13,ed_basica,media,filtro,True,True,,1628,1628,False,False,True,False,True,acerto
 claude_rag_vg,ed_basica/14,ed_basica,dificil,agregacao,True,True,,9545,9525,True,False,False,False,True,formulacao
 claude_rag_vg,ed_basica/15,ed_basica,dificil,multi_hop,True,True,,1222,3146,True,False,False,False,False,recuperacao
 claude_rag_vg,ed_basica/16,ed_basica,dificil,agregacao,True,True,,998,1042,True,False,False,False,False,recuperacao
@@ -51,14 +51,14 @@ claude_rag_vg,saude/22,saude,media,agregacao,True,True,,1042,438,True,False,Fals
 claude_rag_vg,saude/23,saude,dificil,agregacao,True,True,,1040,1042,True,False,False,False,True,formulacao
 claude_rag_vg,saude/24,saude,media,agregacao,True,True,,2,1,False,False,False,False,False,recuperacao
 claude_rag_vg,saude/25,saude,facil,agregacao,True,True,,246,246,False,True,True,False,True,acerto
-claude_rag_vg,saude/26,saude,dificil,espacial,True,True,,4634,4634,False,False,False,False,True,formulacao
+claude_rag_vg,saude/26,saude,dificil,espacial,True,True,,4634,4634,False,False,True,False,True,acerto
 claude_rag_vg,saude/27,saude,extra,espacial,True,True,,0,71,False,False,False,True,False,recuperacao
 claude_rag_vg,intersetorial/1,intersetorial,dificil,anti_join,True,True,,11754,11754,False,False,True,False,True,acerto
 claude_rag_vg,intersetorial/2,intersetorial,extra,anti_join,True,True,,51,51,False,False,True,False,True,acerto
 claude_rag_vg,intersetorial/3,intersetorial,extra,multi_hop,True,True,,45,45,False,True,True,False,True,acerto
 claude_rag_vg,intersetorial/4,intersetorial,dificil,anti_join,True,True,,426,421,False,False,False,False,True,formulacao
 claude_rag_vg,intersetorial/5,intersetorial,extra,multi_hop,True,True,,645,645,False,False,False,False,False,recuperacao
-claude_rag_vg,intersetorial/6,intersetorial,extra,anti_join,True,True,,58,59,False,False,False,False,False,recuperacao
+claude_rag_vg,intersetorial/6,intersetorial,extra,anti_join,True,True,,58,58,False,False,True,False,False,acerto
 claude_rag_vg,intersetorial/7,intersetorial,extra,anti_join,True,True,,20,20,False,False,True,False,False,acerto
 claude_rag_vg,intersetorial/8,intersetorial,extra,multi_hop,True,True,,181,181,False,False,True,False,True,acerto
 claude_rag_vg,intersetorial/9,intersetorial,dificil,multi_hop,True,True,,30,30,True,False,True,False,True,acerto

@@ -41,7 +41,8 @@ from neo4j import READ_ACCESS, unit_of_work
 
 from db import get_neo4j_driver
 
-from comparacao_resultados import mesma_ordem, para_tuplas, resultado_tolerante
+from comparacao_resultados import (casas_do_gabarito, mesma_ordem, para_tuplas,
+                                   resultado_tolerante)
 
 CAMPOS = [
     "cenario", "consulta", "eixo", "dificuldade", "tipo_operacao", "valida", "executou",
@@ -149,8 +150,9 @@ def comparar_registros(registros_gabarito, registros_gerados, chave, essenciais=
     essenciais, as colunas que a pergunta pede além das de identificação (None: todas).
     """
     colunas = list(registros_gabarito[0]) if registros_gabarito else []
-    gabarito = para_tuplas(registros_gabarito)
-    gerado = para_tuplas(registros_gerados)
+    casas = casas_do_gabarito(registros_gabarito)
+    gabarito = para_tuplas(registros_gabarito, casas)
+    gerado = para_tuplas(registros_gerados, casas)
     # a ordem só conta pela primeira chave do ORDER BY do gabarito
     na_ordem = chave is None or not colunas or mesma_ordem(gabarito, gerado,
                                                            colunas.index(chave))

@@ -8,6 +8,7 @@ usado no validar_resultados.py. Aqui ficam só as regras deste trabalho: a norma
 valores, o EX tolerante e a regra da ordem pela primeira chave do ORDER BY.
 """
 from collections import Counter
+from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations, product
 
 from cypherbench.metrics.execution_accuracy import to_tuples
@@ -24,20 +25,33 @@ MAX_COMBINACOES = 200_000
 
 
 def _chave_de_ordenacao(valor):
-    """Ordena valores de tipos diferentes (ex.: None e número) sem erro."""
+    """Ordena valores de tipos diferentes (ex.: texto e número) sem erro."""
     return (type(valor).__name__, str(valor))
+
+
+def _arredondar(numero, casas):
+    """
+    Arredonda com o meio para cima, como o round do Neo4j.
+    """
+    casa = Decimal(1).scaleb(-casas)
+    arredondado = Decimal(repr(float(numero))).quantize(casa, rounding=ROUND_HALF_UP)
+    # o + 0.0 deixa -0.0 e 0.0 iguais
+    return float(arredondado) + 0.0
 
 
 def normalizar(valor, casas=CASAS_DECIMAIS):
     """
-    Valor comparável e hashable: bool fica bool, int e float viram float arredondado, listas
-    viram tuplas ordenadas e dicionários (nós e mapas) viram tuplas de pares ordenados.
+    Valor comparável e hashable: nulo vira 0, bool fica bool, int e float viram float
+    arredondado, listas viram tuplas ordenadas e dicionários (nós e mapas) viram tuplas de
+    pares ordenados.
     """
-    if valor is None or isinstance(valor, (bool, str)):
+    # o gabarito usa coalesce(..., 0) e as consultas geradas muitas vezes não
+    if valor is None:
+        return 0.0
+    if isinstance(valor, (bool, str)):
         return valor
     if isinstance(valor, (int, float)):
-        # -0.0 e 0.0 ficam iguais
-        return round(float(valor), casas) + 0.0
+        return _arredondar(valor, casas)
     if isinstance(valor, (list, tuple, set)):
         itens = [normalizar(v, casas) for v in valor]
         return tuple(sorted(itens, key=_chave_de_ordenacao))
@@ -45,6 +59,24 @@ def normalizar(valor, casas=CASAS_DECIMAIS):
         pares = [(str(k), normalizar(v, casas)) for k, v in valor.items()]
         return tuple(sorted(pares, key=_chave_de_ordenacao))
     return str(valor)
+
+
+def casas_do_gabarito(registros):
+    """
+    Casas decimais da comparação: CASAS_DECIMAIS, ou menos, se o gabarito arredonda com
+    menos (ex.: saude/26, com round(distancia, 1), e a consulta gerada sem arredondar).
+    Em cada coluna com números não inteiros, vale o valor com mais casas.
+    """
+    if not registros:
+        return CASAS_DECIMAIS
+    casas = CASAS_DECIMAIS
+    for coluna in registros[0]:
+        decimais = [r[coluna] for r in registros
+                    if isinstance(r[coluna], float) and not r[coluna].is_integer()]
+        if decimais:
+            casas_da_coluna = max(-Decimal(repr(v)).as_tuple().exponent for v in decimais)
+            casas = min(casas, casas_da_coluna)
+    return casas
 
 
 def para_tuplas(registros, casas=CASAS_DECIMAIS):

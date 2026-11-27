@@ -62,7 +62,7 @@ O `validar_resultados.py` executa as consultas de referência no Neo4j, numa ses
 
 ### Acerto de execução (EX)
 
-Antes da comparação, os números viram `float` arredondado em 2 casas, e as listas e os mapas viram tuplas ordenadas.
+Antes da comparação, os números viram `float` arredondado em 2 casas, com o meio para cima, como o `round` do Neo4j, ou em menos casas, se o gabarito arredonda com menos (a `saude/26` usa `round(distancia, 1)`). Os nulos viram 0, porque o gabarito usa `coalesce(..., 0)` nos dados ausentes do Censo, e as listas e os mapas viram tuplas ordenadas.
 
 - **EX estrito:** a função `result_eq` do test-suite-sql-eval, importada do CypherBench. Os registros têm de ter o mesmo número de linhas e de colunas e coincidir como multiconjunto, com as colunas casadas por uma permutação qualquer, então os nomes e a ordem das colunas não contam.
 - **Regra da ordem:** nas 15 perguntas cujo gabarito ordena o resultado (um `ORDER BY` depois do último `RETURN`), os valores da primeira chave do `ORDER BY` também têm de aparecer na mesma sequência em alguma coluna do resultado gerado. As linhas empatadas nessa chave podem vir em qualquer ordem. O `ORDER BY` dentro do `CALL { }` da `saude/26` não conta.
