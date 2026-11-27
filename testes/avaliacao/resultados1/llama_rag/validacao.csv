@@ -34,7 +34,7 @@ llama_rag,saude/5,saude,media,agregacao,True,True,,103319,51,False,False,False,F
 llama_rag,saude/6,saude,dificil,anti_join,True,True,,37129,63943,False,False,False,False,False,recuperacao
 llama_rag,saude/7,saude,dificil,agregacao,True,True,,1,28,False,False,False,False,True,formulacao
 llama_rag,saude/8,saude,dificil,agregacao,True,True,,2,7,True,False,False,False,True,formulacao
-llama_rag,saude/9,saude,media,filtro,True,True,,818,812,False,False,False,False,True,formulacao
+llama_rag,saude/9,saude,media,filtro,True,True,,818,818,False,False,True,False,True,acerto
 llama_rag,saude/10,saude,dificil,agregacao,True,True,,0,1,False,False,False,True,False,recuperacao
 llama_rag,saude/11,saude,media,filtro,False,False,,,1227,False,False,False,False,True,formulacao
 llama_rag,saude/12,saude,dificil,agregacao,True,True,,801,1042,True,False,False,False,False,recuperacao

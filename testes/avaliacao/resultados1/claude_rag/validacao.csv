@@ -34,7 +34,7 @@ claude_rag,saude/5,saude,media,agregacao,True,True,,51,51,False,False,True,False
 claude_rag,saude/6,saude,dificil,anti_join,True,True,,35135,63943,False,False,False,False,False,recuperacao
 claude_rag,saude/7,saude,dificil,agregacao,True,True,,1,28,False,False,False,False,True,formulacao
 claude_rag,saude/8,saude,dificil,agregacao,True,True,,7,7,True,True,True,False,True,acerto
-claude_rag,saude/9,saude,media,filtro,True,True,,818,812,False,False,False,False,True,formulacao
+claude_rag,saude/9,saude,media,filtro,True,True,,818,818,False,False,True,False,True,acerto
 claude_rag,saude/10,saude,dificil,agregacao,True,True,,367,1,False,False,False,False,False,recuperacao
 claude_rag,saude/11,saude,media,filtro,True,True,,1224,1227,False,False,False,False,False,recuperacao
 claude_rag,saude/12,saude,dificil,agregacao,True,True,,1040,1042,True,False,False,False,False,recuperacao
