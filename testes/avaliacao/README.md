@@ -71,12 +71,6 @@ Antes da comparação, os números viram `float` arredondado em 2 casas, e as li
 
 Uma consulta que não passou no CyVer ou deu erro ao executar conta como erro.
 
-### Similaridade de subgrafo (PSJS)
-
-A *provenance subgraph Jaccard similarity* do CypherBench dá crédito parcial a uma consulta que erra o resultado. A parte `MATCH ... WHERE` das duas consultas é reescrita pelo `get_ps_cypher` do CypherBench para devolver os nós que ela percorre no grafo, e a PSJS é a similaridade de Jaccard entre esses dois conjuntos de nós, de 0 a 1. Uma consulta que reproduz o caminho do gabarito tem PSJS alta mesmo que agregue de outro jeito.
-
-As consultas reescritas são executadas pelo `validar_resultados.py`, e não pela função pronta do CypherBench, para que um erro ou um estouro de tempo (120 s) conte como "não calculada" (coluna `psjs` vazia), e não como 0. Uma consulta que não passou no CyVer conta 0, como no CypherBench. Os valores ficam em `psjs.jsonl`, na pasta do cenário, e só as consultas novas ou alteradas vão para o Neo4j.
-
 ### Tipo de erro
 
 Para as perguntas que o modelo erra, o script diz de quem é a culpa:
@@ -88,25 +82,23 @@ Se o recuperador de esquema entrou em ação, vale o esquema que ele montou. Só
 
 ## Código reaproveitado
 
-O EX e a PSJS são importados do CypherBench (`cypherbench/metrics/`, Apache 2.0): o `result_eq` e o `to_tuples`, que o CypherBench adapta do test-suite-sql-eval, e o `get_ps_cypher`. O resto é deste trabalho.
+O EX estrito é importado do CypherBench (`cypherbench/metrics/`, Apache 2.0): o `result_eq` e o `to_tuples`, que o CypherBench adapta do test-suite-sql-eval. O resto é deste trabalho.
 
 ## Limitações
 
 - **Empates no `LIMIT`:** em "os 20 setores com mais analfabetos", se o 20º e o 21º têm o mesmo número, o gabarito e o modelo podem escolher setores diferentes, e o EX conta erro, mesmo com as duas respostas certas.
-- **PSJS e a convenção de saída:** o gabarito sempre passa por município e distrito, então percorre mais nós que uma resposta certa que vai direto ao que a pergunta pede, e a PSJS dessa resposta fica baixa (0,34 na `ed_basica/3`, que está certa).
-- **Reescrita da PSJS:** o `get_ps_cypher` só entende consultas que começam com `MATCH` e separa as cláusulas procurando palavras no texto, sem um parser. Uma consulta que começa de outro jeito tem PSJS 0.
 
 ## Estrutura
 
 ```
 avaliacao/
 ├── rodar_workflow.py          ← etapa 1: roda o workflow nas perguntas de um cenário
-├── validar_resultados.py      ← etapa 2: EX, PSJS, tipo de erro e resumo
+├── validar_resultados.py      ← etapa 2: EX, tipo de erro e resumo
 ├── comparacao_resultados.py   ← normalização, EX tolerante e regra da ordem
 ├── testar_comparacao.py       ← casos sintéticos das comparações
 ├── piloto_claude.py           ← piloto do custo do Claude (uma pergunta)
 ├── resultados1/               ← resultados da avaliação, uma pasta por cenário
-│   └── <cenario>/             ← resultados.csv, detalhes.jsonl, validacao.csv e psjs.jsonl
+│   └── <cenario>/             ← resultados.csv, detalhes.jsonl e validacao.csv
 └── output/                    ← saída padrão dos scripts (não versionado)
     └── gabarito/registros.jsonl
 ```

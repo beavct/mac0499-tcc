@@ -1,11 +1,10 @@
 """
 Valida os resultados salvos pelo rodar_workflow.py. Executa as consultas de referência
-no Neo4j e compara cada consulta gerada com a de referência pelos registros (acerto de
-execução) e pelo subgrafo percorrido (PSJS). As métricas estão no README desta pasta.
+no Neo4j e compara os registros de cada consulta gerada com os da consulta de referência
+(acerto de execução). As métricas estão no README desta pasta.
 
-Os registros do gabarito ficam guardados em output/gabarito/registros.jsonl e a PSJS de
-cada cenário em <pasta>/<cenario>/psjs.jsonl, e o Neo4j só é usado de novo quando alguma
-consulta muda.
+Os registros do gabarito ficam guardados em output/gabarito/registros.jsonl, e o Neo4j só
+é usado de novo quando alguma consulta de referência muda.
 
 Uso:
   python validar_resultados.py                       # todos os cenários de output/
@@ -31,7 +30,6 @@ OUTPUT_DIR = os.path.join(AVALIACAO_DIR, "output")
 GABARITO_JSONL = os.path.join(OUTPUT_DIR, "gabarito", "registros.jsonl")
 ESSENCIAIS_JSON = os.path.join(PERGUNTAS_DIR, "colunas_essenciais.json")
 TIMEOUT_GABARITO = 300  # s
-TIMEOUT_PSJS = 120      # s, para cada consulta reescrita pela PSJS
 
 # colunas de identificação da convenção de saída, opcionais no EX tolerante
 IDENTIFICACAO = {"municipio", "distrito", "subdistrito", "bairro", "codigo_setor"}
@@ -39,9 +37,7 @@ IDENTIFICACAO = {"municipio", "distrito", "subdistrito", "bairro", "codigo_setor
 sys.path.insert(0, os.path.join(RAIZ, "compartilhado"))
 
 from cypherbench.metrics.execution_accuracy import result_eq
-from cypherbench.metrics.provenance_subgraph_jaccard_similarity import get_ps_cypher
-from neo4j import Query, unit_of_work
-from neo4j.exceptions import Neo4jError
+from neo4j import READ_ACCESS, unit_of_work
 
 from db import get_neo4j_driver
 
@@ -50,7 +46,7 @@ from comparacao_resultados import mesma_ordem, para_tuplas, resultado_tolerante
 CAMPOS = [
     "cenario", "consulta", "eixo", "dificuldade", "tipo_operacao", "valida", "executou",
     "erro_execucao", "n_registros", "n_registros_gabarito", "gabarito_ordenado", "ex_estrito",
-    "ex_tolerante", "resultado_vazio", "psjs", "gabarito_no_esquema", "tipo_de_erro",
+    "ex_tolerante", "resultado_vazio", "gabarito_no_esquema", "tipo_de_erro",
 ]
 
 # ---------------------------------------------------------------------------
@@ -82,12 +78,6 @@ def _ler_cache():
     return cache
 
 
-def _sessao_de_leitura(driver):
-    from neo4j import READ_ACCESS
-    return driver.session(database=os.getenv("NEO4J_DATABASE", "neo4j"),
-                          default_access_mode=READ_ACCESS)
-
-
 @unit_of_work(timeout=TIMEOUT_GABARITO)
 def _ler_registros(tx, cypher):
     """Registros da consulta, numa transação de leitura com timeout."""
@@ -105,7 +95,8 @@ def registros_do_gabarito(consultas, gabarito_cypher, refazer):
     if faltam:
         print(f"[Gabarito] Executando {len(faltam)} consultas de referência no Neo4j...")
         driver = get_neo4j_driver()
-        with _sessao_de_leitura(driver) as sessao:
+        with driver.session(database=os.getenv("NEO4J_DATABASE", "neo4j"),
+                            default_access_mode=READ_ACCESS) as sessao:
             for c in faltam:
                 registros = sessao.execute_read(_ler_registros, gabarito_cypher[c])
                 # mesmo caminho dos registros gerados, que passam pelo JSON com default=str
@@ -119,73 +110,6 @@ def registros_do_gabarito(consultas, gabarito_cypher, refazer):
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         print(f"[JSONL] {GABARITO_JSONL}")
     return {c: cache[c]["registros"] for c in consultas}
-
-
-# ---------------------------------------------------------------------------
-# SIMILARIDADE DE SUBGRAFO (PSJS)
-# ---------------------------------------------------------------------------
-
-
-def _psjs(sessao, gabarito, gerada):
-    """
-    PSJS do CypherBench: a similaridade de Jaccard entre os nós que o MATCH das duas consultas
-    percorre no grafo. As consultas são reescritas pelo get_ps_cypher do CypherBench e
-    executadas aqui, para devolver None quando a reescrita falha ou estoura o tempo (a função
-    pronta do CypherBench devolve 0 nesses casos, o que se confundiria com um erro do modelo).
-    """
-    gabarito, gerada = sem_comentarios(gabarito), sem_comentarios(gerada)
-    if gabarito == gerada:
-        return 1.0
-    nos = []
-    try:
-        for consulta in (gabarito, gerada):
-            reescrita = get_ps_cypher(consulta, node_element_id_only=True)
-            nos.append({r["elemId"] for r in sessao.run(Query(reescrita, timeout=TIMEOUT_PSJS))})
-    except Neo4jError:
-        return None
-    uniao = nos[0] | nos[1]
-    return len(nos[0] & nos[1]) / len(uniao) if uniao else 0.0
-
-
-def psjs_do_cenario(pasta, cenario, detalhes, gabarito_cypher):
-    """
-    {consulta: PSJS ou None}. Uma consulta que não passou no CyVer conta 0, como no
-    CypherBench. Os valores ficam em <pasta>/<cenario>/psjs.jsonl, e só as consultas novas ou
-    alteradas vão para o Neo4j.
-    """
-    caminho = os.path.join(pasta, cenario, "psjs.jsonl")
-    cache = {}
-    if os.path.exists(caminho):
-        with open(caminho, encoding="utf-8") as f:
-            cache = {r["consulta"]: r for r in map(json.loads, f)}
-
-    valores, faltam = {}, []
-    for d in detalhes:
-        c = d["consulta"]
-        guardado = cache.get(c)
-        if not d["valida"]:
-            valores[c] = 0.0
-        elif (guardado and guardado["cypher"] == d["cypher_final"]
-              and guardado["gabarito"] == gabarito_cypher[c]):
-            valores[c] = guardado["psjs"]
-        else:
-            faltam.append(d)
-
-    if faltam:
-        print(f"[PSJS] {cenario}: calculando {len(faltam)} consultas no Neo4j...")
-        driver = get_neo4j_driver()
-        with _sessao_de_leitura(driver) as sessao:
-            for d in faltam:
-                c = d["consulta"]
-                valores[c] = _psjs(sessao, gabarito_cypher[c], d["cypher_final"])
-                cache[c] = {"consulta": c, "cypher": d["cypher_final"],
-                            "gabarito": gabarito_cypher[c], "psjs": valores[c]}
-        driver.close()
-        with open(caminho, "w", encoding="utf-8") as f:
-            for r in sorted(cache.values(), key=lambda r: r["consulta"]):
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
-        print(f"[JSONL] {caminho}")
-    return valores
 
 
 # ---------------------------------------------------------------------------
@@ -269,7 +193,7 @@ def ler_essenciais():
         return json.load(f)["colunas"]
 
 
-def validar_pergunta(detalhe, gabarito_cypher, registros_gabarito, essenciais, psjs):
+def validar_pergunta(detalhe, gabarito_cypher, registros_gabarito, essenciais):
     """Linha do validacao.csv de uma pergunta."""
     valida = detalhe["valida"]
     erro_execucao = detalhe.get("erro_execucao") or ""
@@ -300,8 +224,6 @@ def validar_pergunta(detalhe, gabarito_cypher, registros_gabarito, essenciais, p
         "ex_estrito": ex_estrito,
         "ex_tolerante": ex_tolerante,
         "resultado_vazio": vazio,
-        # vazio quando a PSJS não pôde ser calculada (erro ou timeout na consulta reescrita)
-        "psjs": "" if psjs is None else round(psjs, 4),
         "gabarito_no_esquema": no_esquema,
         # só as que erram também no tolerante entram na análise de erros
         "tipo_de_erro": tipo_de_erro(ex_tolerante, no_esquema),
@@ -341,9 +263,6 @@ def resumir(cenario, recorte, valor, validacao, execucao):
         "n": len(validacao),
         "ex_estrito": _proporcao(validacao, "ex_estrito"),
         "ex_tolerante": _proporcao(validacao, "ex_tolerante"),
-        # média só das perguntas em que a PSJS pôde ser calculada
-        "psjs_media": _media(validacao, "psjs"),
-        "psjs_nao_calculada": sum(1 for x in validacao if x["psjs"] == ""),
         "validas_cyver": _proporcao(validacao, "valida"),
         "executou_sem_erro": _proporcao(validacao, "executou"),
         # entre as válidas, as que deram erro ao executar no Neo4j
@@ -423,9 +342,8 @@ def cenarios_salvos(pasta):
 
 def validar_cenario(pasta, cenario, detalhes, gabarito_cypher, gabarito, essenciais):
     """Valida as perguntas de um cenário; devolve (linhas do resumo, erros do CyVer)."""
-    psjs = psjs_do_cenario(pasta, cenario, detalhes, gabarito_cypher)
     validacao = [validar_pergunta(d, gabarito_cypher[d["consulta"]], gabarito[d["consulta"]],
-                                  essenciais[d["consulta"]], psjs[d["consulta"]])
+                                  essenciais[d["consulta"]])
                  for d in detalhes]
     salvar_csv(os.path.join(pasta, cenario, "validacao.csv"), validacao, CAMPOS)
 
@@ -438,7 +356,7 @@ def validar_cenario(pasta, cenario, detalhes, gabarito_cypher, gabarito, essenci
 
     geral = resumo[0]
     print(f"[OK] {cenario}: n={geral['n']}, EX estrito={geral['ex_estrito']}, "
-          f"tolerante={geral['ex_tolerante']}, PSJS={geral['psjs_media']}, "
+          f"tolerante={geral['ex_tolerante']}, "
           f"válidas={geral['validas_cyver']}")
     return resumo, contar_erros_cyver(cenario, detalhes)
 
