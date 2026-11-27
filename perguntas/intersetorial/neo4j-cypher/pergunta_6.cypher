@@ -4,7 +4,7 @@ WHERE coalesce(p.v01041, 0) > 100
 MATCH (s)<-[:LOCALIZADA_EM]-(e:Escola)
 WHERE e.qt_tur_eja_fund > 0 OR e.qt_tur_eja_med > 0
 
-WITH m, d, s, coalesce(p.v01041, 0) AS pop_idosa_70_mais
+WITH DISTINCT m, d, s, coalesce(p.v01041, 0) AS pop_idosa_70_mais
 WHERE NOT (s)<-[:LOCALIZADA_EM]-(:EquipamentoSaude {at_04_conv_01: true})
 
 RETURN m.nm_mun AS municipio,

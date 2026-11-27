@@ -1,4 +1,4 @@
-SELECT
+SELECT DISTINCT
     s.nm_mun AS municipio,
     s.nm_dist AS distrito,
     s.cd_setor AS codigo_setor,
