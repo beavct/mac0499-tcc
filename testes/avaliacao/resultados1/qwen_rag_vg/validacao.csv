@@ -1,0 +1,67 @@
+cenario,consulta,eixo,dificuldade,tipo_operacao,valida,executou,erro_execucao,n_registros,n_registros_gabarito,gabarito_ordenado,ex_estrito,ex_tolerante,resultado_vazio,psjs,gabarito_no_esquema,tipo_de_erro
+qwen_rag_vg,ed_basica/1,ed_basica,facil,agregacao,True,True,,645,645,False,True,True,False,0.9816,True,acerto
+qwen_rag_vg,ed_basica/2,ed_basica,dificil,agregacao,True,True,,1724,1724,False,False,False,False,0.9816,True,formulacao
+qwen_rag_vg,ed_basica/3,ed_basica,facil,filtro,True,True,,236,236,False,False,True,False,0.3445,False,acerto
+qwen_rag_vg,ed_basica/4,ed_basica,facil,agregacao,True,True,,645,645,False,True,True,False,0.9663,True,acerto
+qwen_rag_vg,ed_basica/5,ed_basica,facil,filtro,False,False,,,1372,False,False,False,False,0.0,True,formulacao
+qwen_rag_vg,ed_basica/6,ed_basica,extra,anti_join,True,True,,20,20,True,False,False,False,0.7119,False,recuperacao
+qwen_rag_vg,ed_basica/7,ed_basica,media,filtro,True,True,,60,47,False,False,False,False,0.5663,False,recuperacao
+qwen_rag_vg,ed_basica/8,ed_basica,dificil,agregacao,True,True,,921,921,True,False,False,False,0.0508,False,recuperacao
+qwen_rag_vg,ed_basica/9,ed_basica,media,filtro,True,True,,13,11,False,False,False,False,0.2097,True,formulacao
+qwen_rag_vg,ed_basica/10,ed_basica,dificil,multi_hop,True,True,,17640,6585,False,False,False,False,0.3698,True,formulacao
+qwen_rag_vg,ed_basica/11,ed_basica,media,filtro,True,True,,1,562,False,False,False,False,0.0002,False,recuperacao
+qwen_rag_vg,ed_basica/12,ed_basica,dificil,agregacao,True,True,,12502,1042,False,False,False,False,0.1913,True,formulacao
+qwen_rag_vg,ed_basica/13,ed_basica,media,filtro,True,True,,1628,1628,False,False,False,False,0.8179,True,formulacao
+qwen_rag_vg,ed_basica/14,ed_basica,dificil,agregacao,True,True,,6434,9525,True,False,False,False,0.0565,True,formulacao
+qwen_rag_vg,ed_basica/15,ed_basica,dificil,multi_hop,True,True,,880,3146,True,False,False,False,0.0304,False,recuperacao
+qwen_rag_vg,ed_basica/16,ed_basica,dificil,agregacao,True,True,,577,1042,True,False,False,False,0.0267,False,recuperacao
+qwen_rag_vg,ed_basica/17,ed_basica,media,agregacao,True,True,,21565,6029,False,False,False,False,0.2471,True,formulacao
+qwen_rag_vg,ed_basica/18,ed_basica,media,agregacao,True,False,"ClientError: {neo4j_code: Neo.ClientError.Transaction.TransactionTimedOutClientConfiguration} {message: The transaction has been terminated. Retry your operation in a new transaction, and you should see a successful result. The transaction has not completed within the timeout specified at its start by the client. You may want to retry with a longer timeout. } {gql_status: 25N14} {gql_status_description: error: invalid transaction state - transaction termination client error. The transaction has been terminated. Retry your operation in a new transaction, and you should see a successful result. Reason: The transaction has not completed within the timeout specified at its start by the client. You may want to retry with a longer timeout.}",,645,False,False,False,False,0.0947,True,formulacao
+qwen_rag_vg,ed_basica/19,ed_basica,media,agregacao,True,True,,998,998,True,False,True,False,0.9881,True,acerto
+qwen_rag_vg,ed_basica/20,ed_basica,dificil,agregacao,True,False,"CypherTypeError: {neo4j_code: Neo.ClientError.Statement.TypeError} {message: SUM(SlottedCachedNodeProperty(2,true,327,0)) can only handle numerical values, duration, or null, but received: Boolean} {gql_status: 22N38} {gql_status_description: error: data exception - invalid function argument. Invalid argument to the function SUM(SlottedCachedNodeProperty(2,true,327,0)).}",,1042,False,False,False,False,0.0962,True,formulacao
+qwen_rag_vg,ed_basica/21,ed_basica,media,filtro,True,True,,40,6,False,False,False,False,0.1385,False,recuperacao
+qwen_rag_vg,ed_basica/22,ed_basica,media,agregacao,True,True,,0,1042,True,False,False,True,0.0962,False,recuperacao
+qwen_rag_vg,ed_basica/23,ed_basica,media,agregacao,True,True,,156,156,False,False,True,False,0.7264,True,acerto
+qwen_rag_vg,ed_basica/24,ed_basica,dificil,multi_hop,True,True,,1,19447,False,False,False,False,0.0092,True,formulacao
+qwen_rag_vg,ed_basica/25,ed_basica,media,multi_hop,True,True,,591,392,False,False,False,False,0.0802,True,formulacao
+qwen_rag_vg,ed_basica/26,ed_basica,dificil,espacial,False,False,,,15289,False,False,False,False,0.0,True,formulacao
+qwen_rag_vg,ed_basica/27,ed_basica,extra,espacial,True,True,,0,2,False,False,False,True,0.0,True,formulacao
+qwen_rag_vg,saude/1,saude,dificil,agregacao,False,False,,,645,True,False,False,False,0.0,True,formulacao
+qwen_rag_vg,saude/2,saude,media,filtro,True,True,,9507,1960,False,False,False,False,0.908,True,formulacao
+qwen_rag_vg,saude/3,saude,dificil,anti_join,True,True,,13,1950,False,False,False,False,0.0051,True,formulacao
+qwen_rag_vg,saude/4,saude,media,filtro,True,True,,484,412,False,False,False,False,0.5285,True,formulacao
+qwen_rag_vg,saude/5,saude,media,agregacao,True,True,,51,51,False,False,True,False,0.6947,True,acerto
+qwen_rag_vg,saude/6,saude,dificil,anti_join,True,True,,35715,63943,False,False,False,False,0.5349,False,recuperacao
+qwen_rag_vg,saude/7,saude,dificil,agregacao,False,False,,,28,False,False,False,False,0.0,True,formulacao
+qwen_rag_vg,saude/8,saude,dificil,agregacao,False,False,,,7,True,False,False,False,0.0,True,formulacao
+qwen_rag_vg,saude/9,saude,media,filtro,True,True,,818,812,False,False,False,False,0.7975,True,formulacao
+qwen_rag_vg,saude/10,saude,dificil,agregacao,False,False,,,1,False,False,False,False,0.0,False,recuperacao
+qwen_rag_vg,saude/11,saude,media,filtro,True,True,,1224,1227,False,False,False,False,0.7595,False,recuperacao
+qwen_rag_vg,saude/12,saude,dificil,agregacao,False,False,,,1042,True,False,False,False,0.0,True,formulacao
+qwen_rag_vg,saude/13,saude,media,filtro,True,True,,122,223,False,False,False,False,0.2136,True,formulacao
+qwen_rag_vg,saude/14,saude,dificil,agregacao,True,True,,0,3,False,False,False,True,0.0,False,recuperacao
+qwen_rag_vg,saude/15,saude,dificil,agregacao,True,True,,1116,2114,True,False,False,False,0.0703,True,formulacao
+qwen_rag_vg,saude/16,saude,media,agregacao,True,True,,1042,1042,False,False,True,False,1.0,False,acerto
+qwen_rag_vg,saude/17,saude,media,agregacao,True,True,,1097,61,True,False,False,False,0.0362,False,recuperacao
+qwen_rag_vg,saude/18,saude,media,agregacao,True,True,,1,1,False,False,True,False,0.8,True,acerto
+qwen_rag_vg,saude/19,saude,dificil,agregacao,True,True,,1,1,False,False,False,False,0.0,True,formulacao
+qwen_rag_vg,saude/20,saude,dificil,multi_hop,True,True,,438,907,False,False,False,False,0.1078,True,formulacao
+qwen_rag_vg,saude/21,saude,dificil,agregacao,True,False,"CypherTypeError: {neo4j_code: Neo.ClientError.Statement.TypeError} {message: SUM(ReferenceFromSlot(4)) can only handle numerical values, duration, or null, but received: Boolean} {gql_status: 22N38} {gql_status_description: error: data exception - invalid function argument. Invalid argument to the function SUM(ReferenceFromSlot(4)).}",,645,False,False,False,False,0.0372,False,recuperacao
+qwen_rag_vg,saude/22,saude,media,agregacao,False,False,,,438,True,False,False,False,0.0,True,formulacao
+qwen_rag_vg,saude/23,saude,dificil,agregacao,True,True,,96,1042,True,False,False,False,0.2647,True,formulacao
+qwen_rag_vg,saude/24,saude,media,agregacao,True,True,,76,1,False,False,False,False,0.0084,False,recuperacao
+qwen_rag_vg,saude/25,saude,facil,agregacao,True,True,,246,246,False,True,True,False,0.4634,True,acerto
+qwen_rag_vg,saude/26,saude,dificil,espacial,True,False,"ClientError: {neo4j_code: Neo.ClientError.Transaction.TransactionTimedOutClientConfiguration} {message: The transaction has been terminated. Retry your operation in a new transaction, and you should see a successful result. The transaction has not completed within the timeout specified at its start by the client. You may want to retry with a longer timeout. } {gql_status: 25N14} {gql_status_description: error: invalid transaction state - transaction termination client error. The transaction has been terminated. Retry your operation in a new transaction, and you should see a successful result. Reason: The transaction has not completed within the timeout specified at its start by the client. You may want to retry with a longer timeout.}",,4634,False,False,False,False,0.2687,True,formulacao
+qwen_rag_vg,saude/27,saude,extra,espacial,True,True,,223,71,False,False,False,False,0.2325,False,recuperacao
+qwen_rag_vg,intersetorial/1,intersetorial,dificil,anti_join,True,True,,11657,11754,False,False,False,False,0.2903,True,formulacao
+qwen_rag_vg,intersetorial/2,intersetorial,extra,anti_join,True,True,,19,51,False,False,False,False,0.2585,True,formulacao
+qwen_rag_vg,intersetorial/3,intersetorial,extra,multi_hop,True,True,,0,45,False,False,False,True,0.0,True,formulacao
+qwen_rag_vg,intersetorial/4,intersetorial,dificil,anti_join,True,True,,3594,421,False,False,False,False,0.2447,True,formulacao
+qwen_rag_vg,intersetorial/5,intersetorial,extra,multi_hop,True,False,"ClientError: {neo4j_code: Neo.ClientError.Transaction.TransactionTimedOutClientConfiguration} {message: The transaction has been terminated. Retry your operation in a new transaction, and you should see a successful result. The transaction has not completed within the timeout specified at its start by the client. You may want to retry with a longer timeout. } {gql_status: 25N14} {gql_status_description: error: invalid transaction state - transaction termination client error. The transaction has been terminated. Retry your operation in a new transaction, and you should see a successful result. Reason: The transaction has not completed within the timeout specified at its start by the client. You may want to retry with a longer timeout.}",,645,False,False,False,False,,False,recuperacao
+qwen_rag_vg,intersetorial/6,intersetorial,extra,anti_join,True,True,,3,59,False,False,False,False,0.0,False,recuperacao
+qwen_rag_vg,intersetorial/7,intersetorial,extra,anti_join,True,True,,0,20,False,False,False,True,0.0,False,recuperacao
+qwen_rag_vg,intersetorial/8,intersetorial,extra,multi_hop,False,False,,,181,False,False,False,False,0.0,True,formulacao
+qwen_rag_vg,intersetorial/9,intersetorial,dificil,multi_hop,True,True,,20,30,True,False,False,False,0.0065,True,formulacao
+qwen_rag_vg,intersetorial/10,intersetorial,extra,multi_hop,True,True,,1042,1042,False,False,False,False,0.0486,True,formulacao
+qwen_rag_vg,intersetorial/11,intersetorial,dificil,espacial,True,True,,10505,10505,False,True,True,False,0.961,True,acerto
+qwen_rag_vg,intersetorial/12,intersetorial,extra,espacial,True,True,,0,1,False,False,False,True,0.0,True,formulacao
