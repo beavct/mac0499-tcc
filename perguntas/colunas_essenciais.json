@@ -1,0 +1,171 @@
+{
+  "_descricao": "Colunas do resultado de cada consulta de referência que a pergunta pede, além das de identificação (município, distrito, setor, código e nome do equipamento). Usadas no EX tolerante da avaliação do Text-to-Cypher (testes/avaliacao/): as demais colunas que não são de identificação são de apoio e podem faltar no resultado gerado.",
+  "_criterio": "Uma coluna é essencial se a pergunta pede aquele valor (uma contagem, um total, uma proporção) ou ordena por ele. Marcadas só a partir do texto das perguntas. Lista vazia: a pergunta só pede a identificação (\"Quais escolas...\").",
+  "colunas": {
+    "ed_basica/1": [
+      "total_escolas"
+    ],
+    "ed_basica/2": [
+      "dependencia_adm",
+      "qtd_escolas",
+      "percentual_no_municipio"
+    ],
+    "ed_basica/3": [],
+    "ed_basica/4": [
+      "escolas_com_quadra"
+    ],
+    "ed_basica/5": [],
+    "ed_basica/6": [
+      "nao_alfabetizados"
+    ],
+    "ed_basica/7": [],
+    "ed_basica/8": [
+      "escolas_infantil_integral",
+      "total_familias_estendidas"
+    ],
+    "ed_basica/9": [],
+    "ed_basica/10": [
+      "escolas_fundamental_no_distrito"
+    ],
+    "ed_basica/11": [],
+    "ed_basica/12": [
+      "turmas_por_100_criancas"
+    ],
+    "ed_basica/13": [
+      "domicilios_mais_5_moradores"
+    ],
+    "ed_basica/14": [
+      "populacao_infantil_distrito"
+    ],
+    "ed_basica/15": [
+      "turmas_creche_integral",
+      "chefia_feminina_unipessoal"
+    ],
+    "ed_basica/16": [
+      "escolas_com_inclusiva",
+      "total_jovens_15_19"
+    ],
+    "ed_basica/17": [
+      "qtd_escolas_medio",
+      "moradores_casa_vila_condominio"
+    ],
+    "ed_basica/18": [
+      "total_turmas_eja_medio",
+      "total_jovens_15_19_analfabetos"
+    ],
+    "ed_basica/19": [
+      "disparidade_oferta_infantil"
+    ],
+    "ed_basica/20": [
+      "total_escolas",
+      "escolas_com_inclusiva",
+      "total_domicilios"
+    ],
+    "ed_basica/21": [],
+    "ed_basica/22": [
+      "turmas_diurnas",
+      "populacao_parda"
+    ],
+    "ed_basica/23": [
+      "escolas_sem_saneamento_entorno"
+    ],
+    "ed_basica/24": [],
+    "ed_basica/25": [],
+    "ed_basica/26": [],
+    "ed_basica/27": [],
+    "saude/1": [
+      "domicilios_improvisados",
+      "hospitais_internacao_sus"
+    ],
+    "saude/2": [],
+    "saude/3": [],
+    "saude/4": [],
+    "saude/5": [
+      "qtd_saude_sus"
+    ],
+    "saude/6": [],
+    "saude/7": [
+      "domicilios_permanentes_ocupados"
+    ],
+    "saude/8": [
+      "estabelecimentos_gratuidade",
+      "domicilios_chefia_feminina_sem_conjuge"
+    ],
+    "saude/9": [],
+    "saude/10": [],
+    "saude/11": [],
+    "saude/12": [
+      "centros_diagnose_sus",
+      "populacao_negra"
+    ],
+    "saude/13": [],
+    "saude/14": [],
+    "saude/15": [
+      "urgencia_privada",
+      "responsaveis_raca_amarela"
+    ],
+    "saude/16": [
+      "fossa_por_mil_habitantes"
+    ],
+    "saude/17": [
+      "urgencias_publicas",
+      "populacao_parda"
+    ],
+    "saude/18": [
+      "vigilancia_saude_sus"
+    ],
+    "saude/19": [
+      "unidades_urgencia_sus",
+      "populacao_total"
+    ],
+    "saude/20": [
+      "ambulatorios_sus_no_distrito"
+    ],
+    "saude/21": [
+      "unidades_vigilancia_publica",
+      "analfabetos_15_mais"
+    ],
+    "saude/22": [
+      "disparidade_leitos"
+    ],
+    "saude/23": [
+      "leitos_gratuitos",
+      "populacao_amarela"
+    ],
+    "saude/24": [
+      "unidades_vigilancia_sus"
+    ],
+    "saude/25": [
+      "populacao_rural_atendida"
+    ],
+    "saude/26": [
+      "distancia_m"
+    ],
+    "saude/27": [],
+    "intersetorial/1": [],
+    "intersetorial/2": [],
+    "intersetorial/3": [],
+    "intersetorial/4": [],
+    "intersetorial/5": [
+      "razao_escola_saude",
+      "populacao_60_mais"
+    ],
+    "intersetorial/6": [],
+    "intersetorial/7": [],
+    "intersetorial/8": [
+      "creches",
+      "unidades_internacao_sus"
+    ],
+    "intersetorial/9": [
+      "total_equipamentos",
+      "populacao"
+    ],
+    "intersetorial/10": [
+      "responsaveis_indigenas",
+      "escolas_fund_publicas",
+      "unidades_vigilancia_sus"
+    ],
+    "intersetorial/11": [],
+    "intersetorial/12": []
+  }
+}

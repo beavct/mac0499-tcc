@@ -42,6 +42,10 @@ python classificar_dificuldade.py
 
 As consultas estão distribuídas entre vários níveis da hierarquia territorial (`UF → Município → Distrito → Subdistrito → [Bairro] → SetorCensitario`), para exercitar o grafo em profundidades diferentes. Toda consulta que devolve um nível abaixo do município também devolve o município correspondente, para que o resultado se explique sozinho.
 
+## Colunas essenciais
+
+Além das colunas de identificação (município, distrito, setor, código e nome do equipamento), muitas consultas devolvem colunas de apoio que a pergunta não pede, como um total intermediário ou o valor usado no filtro. O arquivo [`colunas_essenciais.json`](colunas_essenciais.json) lista, para cada consulta, as colunas que a pergunta pede: uma coluna é essencial se a pergunta pede aquele valor (uma contagem, um total, uma proporção) ou ordena por ele. As colunas foram marcadas só a partir do texto das perguntas, e a lista fica vazia quando a pergunta só pede a identificação ("Quais escolas..."). O arquivo é usado no acerto de execução tolerante da avaliação do Text-to-Cypher ([`../testes/avaliacao/`](../testes/avaliacao)).
+
 ---
 
 ## Eixo 1 — Educação Básica (27 consultas)

@@ -178,7 +178,7 @@ mac0499-tcc/
 │   ├── rag_valores/          ← valores das colunas no texto indexado do RAG
 │   ├── rag_modelos/          ← comparação de modelos de embedding
 │   ├── rag_buscas/           ← comparação de formas de busca
-│   └── avaliacao/            ← avaliação do Text-to-Cypher (piloto de custo do Claude)
+│   └── avaliacao/            ← avaliação do Text-to-Cypher (cenários e validação)
 │
 ├── ferramentas/              ← utilitários de administração dos bancos
 └── docs/
@@ -239,7 +239,7 @@ cd ../workflow
 python executar.py "quantas escolas sem água potável há em Campinas?"
 ```
 
-Para usar o Claude no lugar do modelo local, basta `MODEL_NAME=claude`. Os detalhes estão em [`text2cypher/`](text2cypher) e [`text2cypher/workflow/`](text2cypher/workflow), e os experimentos que embasaram o RAG, em `testes/rag_*`.
+Para usar o Claude no lugar do modelo local, basta `MODEL_NAME=claude`. Os detalhes estão em [`text2cypher/`](text2cypher) e [`text2cypher/workflow/`](text2cypher/workflow), e os experimentos que embasaram o RAG, em `testes/rag_*`. A avaliação do workflow nos cenários da monografia, com a validação das consultas geradas, fica em [`testes/avaliacao/`](testes/avaliacao).
 
 ### 5. Administrar os bancos
 

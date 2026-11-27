@@ -20,3 +20,7 @@ langchain-openai==1.6.6
 anthropic==1.14.0
 CyVer==2.0.2
 rapidfuzz==3.14.6
+
+# A validação da avaliação (testes/avaliacao/) usa também o CypherBench, que não entra aqui
+# porque fixa versões antigas do LangChain. Instale sem as dependências:
+#   pip install --no-deps "git+https://github.com/megagonlabs/cypherbench.git@4cc727d"

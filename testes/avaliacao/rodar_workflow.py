@@ -7,11 +7,11 @@ output/<cenario>/detalhes.jsonl, gravados assim que ela termina; as perguntas qu
 CSV são puladas. Com o Claude, a execução para quando o custo do cenário chega a LIMITE_CUSTO
 (padrão US$ 20).
 
-Uso (a partir de testes/avaliacao/):
+Uso:
   python rodar_workflow.py qwen_rag                 # todas as perguntas
   python rodar_workflow.py qwen_rag ed_basica       # só um eixo
   python rodar_workflow.py qwen_rag ed_basica 5     # só a Q5 de educação
-  LIMITE_CUSTO=10 python rodar_workflow.py claude_rag
+  LIMITE_CUSTO=10 python rodar_workflow.py claude_rag   # Claude, com limite de US$ 10
 """
 import csv
 import json

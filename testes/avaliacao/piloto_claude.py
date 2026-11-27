@@ -1,12 +1,13 @@
 """
 Piloto do Claude: roda uma pergunta do conjunto no workflow e mostra o uso de tokens e o custo
 de cada chamada, com a estimativa para as 66 perguntas de um cenário. Com --conexao, só faz uma
-chamada mínima para conferir a chave (custa uma fração de centavo).
+chamada mínima para conferir a chave (custa uma fração de centavo). Precisa da
+ANTHROPIC_API_KEY no compartilhado/.env.
 
-Uso (a partir de testes/avaliacao/, com ANTHROPIC_API_KEY no compartilhado/.env):
-    MODEL_NAME=claude python piloto_claude.py --conexao
-    MODEL_NAME=claude python piloto_claude.py intersetorial/12                  # com a Camada A
-    MODEL_NAME=claude USAR_RAG=false python piloto_claude.py intersetorial/12   # esquema completo
+Uso:
+  MODEL_NAME=claude python piloto_claude.py --conexao                       # só a chave
+  MODEL_NAME=claude python piloto_claude.py intersetorial/12                # com a Camada A
+  MODEL_NAME=claude USAR_RAG=false python piloto_claude.py intersetorial/12 # esquema completo
 """
 import os
 import sys

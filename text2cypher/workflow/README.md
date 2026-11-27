@@ -125,7 +125,7 @@ Os modelos abertos vão por uma API compatível com a da OpenAI, com os parâmet
 |--------------|-----------|-----------------------|
 | `ollama_local` | Ollama na própria máquina, sem custo | `OLLAMA_MODEL` (padrão `qwen2.5-coder:7b`), `OLLAMA_BASE_URL` (padrão `http://localhost:11434/v1`) |
 | `servidor_externo` | qualquer servidor compatível com a API da OpenAI (ex.: servidor de pesquisa, vLLM) | `LLM_MODEL`, `LLM_BASE_URL`, `LLM_API_KEY` |
-| `claude` | API da Anthropic, pago (créditos do Data Lab) | `ANTHROPIC_API_KEY` no `compartilhado/.env`, `CLAUDE_MODEL` (padrão `claude-sonnet-5-5`), `CLAUDE_EFFORT` (padrão `medium`) |
+| `claude` | API da Anthropic, pago (créditos da professora Kelly Rosa Braghetto) | `ANTHROPIC_API_KEY` no `compartilhado/.env`, `CLAUDE_MODEL` (padrão `claude-sonnet-5-5`), `CLAUDE_EFFORT` (padrão `medium`) |
 
 Para usar outro modelo, basta adicionar uma fábrica em `models.py` e apontar o `MODEL_NAME` para ela.
 
